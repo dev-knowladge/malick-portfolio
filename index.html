@@ -3,18 +3,34 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Malick Ba — Développeur Full-Stack freelance</title>
-<meta name="description" content="Malick Ba, développeur full-stack freelance (web et mobile) basé au Sénégal. Applications Next.js, Laravel et Flutter, backends temps réel. Missions 100 % à distance." />
+<title>Malick Ba — Développeur Full-Stack · Web, Mobile &amp; Cloud AWS</title>
+<meta name="description" content="Développeur full-stack basé au Sénégal : plateformes web, apps mobiles et backends temps réel, mis en production sur Linux et AWS. Missions 100 % à distance." />
+<meta name="author" content="Malick Ba" />
+<meta name="theme-color" content="#0d1117" />
+<link rel="canonical" href="https://malick-portfolio.vercel.app/" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
+<!-- Aperçu du lien (LinkedIn, WhatsApp, Facebook, X…) -->
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Malick Ba — Développeur Full-Stack freelance" />
-<meta property="og:description" content="Malick Ba, développeur full-stack freelance (web et mobile) basé au Sénégal. Applications Next.js, Laravel et Flutter, backends temps réel. Missions 100 % à distance." />
-<meta property="og:image" content="https://malick-portfolio-foraras8e-malick4.vercel.app/assets/malick-portrait.jpg" />
-<meta property="og:url" content="https://malick-portfolio-foraras8e-malick4.vercel.app/" />
+<meta property="og:site_name" content="Malick Ba" />
+<meta property="og:locale" content="fr_FR" />
+<meta property="og:locale:alternate" content="en_US" />
+<meta property="og:url" content="https://malick-portfolio.vercel.app/" />
+<meta property="og:title" content="Malick Ba — Full-Stack · Web, Mobile &amp; Cloud AWS" />
+<meta property="og:description" content="Développeur full-stack basé au Sénégal : plateformes web, apps mobiles et backends temps réel, mis en production sur Linux et AWS. Missions 100 % à distance." />
+<meta property="og:image" content="https://malick-portfolio.vercel.app/assets/og/og-home.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Terminal : whoami → Malick Ba, développeur Full-Stack, Web, Mobile et Cloud AWS" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Malick Ba — Développeur Full-Stack freelance" />
-<meta name="twitter:description" content="Malick Ba, développeur full-stack freelance (web et mobile) basé au Sénégal. Applications Next.js, Laravel et Flutter, backends temps réel. Missions 100 % à distance." />
-<meta name="twitter:image" content="https://malick-portfolio-foraras8e-malick4.vercel.app/assets/malick-portrait.jpg" />
+<meta name="twitter:title" content="Malick Ba — Full-Stack · Web, Mobile &amp; Cloud AWS" />
+<meta name="twitter:description" content="Développeur full-stack basé au Sénégal : plateformes web, apps mobiles et backends temps réel, mis en production sur Linux et AWS. Missions 100 % à distance." />
+<meta name="twitter:image" content="https://malick-portfolio.vercel.app/assets/og/og-home.jpg" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Malick Ba","jobTitle":"Développeur Full-Stack · Web, Mobile & Cloud AWS","url":"https://malick-portfolio.vercel.app/","image":"https://malick-portfolio.vercel.app/assets/malick-portrait.jpg","address":{"@type":"PostalAddress","addressLocality":"Thiès","addressCountry":"SN"},"sameAs":["https://github.com/Dev-knowladge","https://www.linkedin.com/in/malick-b%C3%A2-b798bb411/"],"knowsAbout":["Next.js","Laravel","Flutter","Node.js","Socket.io","AWS","Linux"]}
+</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -51,24 +67,52 @@
     --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
   }
+  /* Thème clair : fond légèrement teinté vert, accents plus vifs ;
+     le terminal, le schéma AWS et le contact restent sombres (voir plus bas) */
   :root[data-theme="light"] {
     color-scheme: light;
-    --paper: #f6f8fa;
+    --paper: #edf2ec;
     --surface: #ffffff;
-    --surface-2: #eef1f4;
-    --border: #d0d7de;
-    --ink: #1f2328;
-    --ink-dim: #57606a;
-    --ink-faint: #8c959f;
-    --accent: #1a7f37;
+    --surface-2: #e2eae1;
+    --border: #c8d4c7;
+    --ink: #13201a;
+    --ink-dim: #45574b;
+    --ink-faint: #75867a;
+    --accent: #15803d;
     --accent-ink: #ffffff;
-    --accent-2: #0969da;
-    --accent-3: #8250df;
-    --status: #9a6700;
-    --status-bg: #fff8c5;
-    --danger: #cf222e;
-    --shadow: 0 20px 50px rgba(31, 35, 40, 0.12);
+    --accent-2: #2563eb;
+    --accent-3: #7c3aed;
+    --status: #b45309;
+    --status-bg: #fef3c7;
+    --danger: #dc2626;
+    --shadow: 0 18px 40px rgba(19, 60, 35, 0.12);
   }
+  /* Blocs « console » : toujours sombres, quel que soit le thème */
+  :root[data-theme="light"] .term,
+  :root[data-theme="light"] .yml,
+  :root[data-theme="light"] .arch,
+  :root[data-theme="light"] .contact-band {
+    --paper: #0d1117;
+    --surface: #161b22;
+    --surface-2: #1c232c;
+    --border: #30363d;
+    --ink: #e6edf3;
+    --ink-dim: #9da7b3;
+    --ink-faint: #6e7681;
+    --accent: #3fb950;
+    --accent-ink: #0d1117;
+    --accent-2: #58a6ff;
+    --accent-3: #d2a8ff;
+    --status: #d29922;
+    color: var(--ink);
+  }
+  :root[data-theme="light"] .term { background: #161b22; }
+  :root[data-theme="light"] .project-card,
+  :root[data-theme="light"] .service-card,
+  :root[data-theme="light"] .stage,
+  :root[data-theme="light"] .cloud-card { box-shadow: 0 1px 2px rgba(19, 60, 35, 0.06), 0 8px 24px rgba(19, 60, 35, 0.06); }
+  /* Bandes alternées pour rythmer la page */
+  .section.alt { background: color-mix(in srgb, var(--surface) 45%, var(--paper)); }
 
   *, *::before, *::after { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -223,8 +267,19 @@
     0%, 100% { background-position: 0 0; }
     50% { background-position: 16px 32px; }
   }
+  .hero-net { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0.9; }
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(600px 380px at 85% 20%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+      radial-gradient(520px 340px at 5% 95%, color-mix(in srgb, var(--accent-2) 12%, transparent), transparent 70%);
+  }
   .hero-grid {
     position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -338,18 +393,20 @@
     list-style: none;
     margin: 30px 0 0;
     padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px 26px;
-    font-size: 0.86rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, max-content));
+    gap: 0 34px;
+    font-size: 0.8rem;
+    line-height: 1.35;
     color: var(--ink-dim);
   }
+  .hero-facts li { display: flex; flex-direction: column; max-width: 150px; }
   .hero-facts b {
     font-family: var(--font-mono);
-    font-size: 1.35rem;
+    font-size: 1.7rem;
     font-weight: 700;
     color: var(--accent);
-    margin-right: 4px;
+    line-height: 1.1;
   }
   .status-line {
     margin-top: 22px;
@@ -475,7 +532,11 @@
     gap: 14px;
     padding: 20px 24px 24px;
   }
-  .project-card h3 { font-size: 1.18rem; }
+  .project-card h3, .service-card h3 { font-family: var(--font-body); font-weight: 700; letter-spacing: -0.015em; }
+  .project-card h3 { font-size: 1.22rem; }
+  .highlights { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 0.88rem; color: var(--ink-dim); }
+  .highlights li { display: flex; gap: 8px; }
+  .highlights li::before { content: "✓"; color: var(--accent); font-family: var(--font-mono); font-weight: 700; flex: 0 0 auto; }
   .project-card .desc { color: var(--ink-dim); font-size: 0.94rem; }
   .project-card .role {
     font-size: 0.86rem;
@@ -571,6 +632,10 @@
   }
   .featured .project-cover img { flex: 1 1 auto; height: 100%; min-height: 300px; aspect-ratio: auto; }
   .project-cover:hover img { transform: scale(1.03); }
+  :root:not([data-theme="light"]) .project-cover img { filter: brightness(0.8) contrast(1.05); transition: transform 0.35s ease, filter 0.35s ease; }
+  :root:not([data-theme="light"]) .project-cover:hover img { filter: none; }
+  /* Schémas sur fond sombre : on les montre en entier, sans recadrage */
+  .fit-contain .project-cover img { object-fit: contain; object-position: center; background: #0d1117; filter: none !important; }
   .project-video-wrap { cursor: default; }
   .project-video {
     display: block;
@@ -761,9 +826,27 @@
     border-top: 1px solid var(--border);
     counter-reset: step;
   }
+  /* « Comment je travaille » rendu comme un pipeline qui se remplit */
+  .process-steps { position: relative; border-top: 0; }
+  .process-steps::before, .process-steps::after {
+    content: ""; position: absolute; top: 0; left: 0; height: 2px; width: 100%; background: var(--border);
+  }
+  .process-steps::after { width: 0; background: var(--accent); transition: width 1.6s cubic-bezier(0.4, 0, 0.2, 1) 0.2s; }
+  .process.in-view .process-steps::after { width: 100%; }
+  .process-steps li::before {
+    content: ""; position: absolute; top: -5px; width: 12px; height: 12px; border-radius: 50%;
+    background: var(--paper); border: 2px solid var(--border);
+    transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  .process.in-view .process-steps li::before { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent); }
+  .process.in-view .process-steps li:nth-child(1)::before { transition-delay: 0.2s; }
+  .process.in-view .process-steps li:nth-child(2)::before { transition-delay: 0.6s; }
+  .process.in-view .process-steps li:nth-child(3)::before { transition-delay: 1s; }
+  .process.in-view .process-steps li:nth-child(4)::before { transition-delay: 1.4s; }
   .process-steps li {
+    position: relative;
     counter-increment: step;
-    padding: 18px 20px 0 0;
+    padding: 22px 20px 0 0;
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -785,6 +868,28 @@
     gap: 32px 40px;
   }
   .skill-cat .eyebrow { margin-bottom: 12px; }
+  .yml {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    grid-column: 1 / -1;
+  }
+  .yml-body {
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    line-height: 1.75;
+    padding: 20px 24px 22px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 18px 40px;
+  }
+  .yml-block ul { list-style: none; margin: 0; padding: 0 0 0 18px; }
+  .y-key { color: var(--accent-2); font-weight: 600; }
+  .y-dash { color: var(--ink-faint); }
+  .y-val { color: var(--ink); }
+  .y-com { color: var(--ink-faint); font-style: italic; }
   .skill-cat .chip-cluster { margin-top: 0; }
 
   /* ---- Contact (bandeau inversé) ---- */
@@ -802,8 +907,37 @@
     line-height: 1.12;
     margin-top: 14px;
   }
+  /* Filigranes : plan réseau derrière la section Cloud, invite de commande derrière Contact */
+  #cloud { position: relative; overflow: hidden; }
+  #cloud::before {
+    content: "10.0.0.0/16";
+    position: absolute; top: 18px; right: -10px;
+    font-family: var(--font-mono); font-weight: 700; font-size: clamp(3.5rem, 9vw, 7.5rem); letter-spacing: -0.05em;
+    color: color-mix(in srgb, var(--accent) 4.5%, transparent);
+    pointer-events: none; white-space: nowrap;
+  }
+  #cloud::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--accent-2) 6%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--accent-2) 6%, transparent) 1px, transparent 1px);
+    background-size: 48px 48px;
+    -webkit-mask-image: radial-gradient(ellipse at 70% 30%, black, transparent 70%);
+    mask-image: radial-gradient(ellipse at 70% 30%, black, transparent 70%);
+  }
+  #cloud > .wrap { position: relative; z-index: 1; }
+  .contact-band { position: relative; overflow: hidden; }
+  .contact-band::after {
+    content: ">_";
+    position: absolute; right: 3%; bottom: -0.18em;
+    font-family: var(--font-mono); font-weight: 700; font-size: clamp(8rem, 20vw, 16rem); line-height: 1;
+    color: color-mix(in srgb, var(--accent) 8%, transparent);
+    pointer-events: none;
+  }
+  .contact-band > .wrap { position: relative; z-index: 1; }
+  .contact-lede { margin-top: 16px; max-width: 56ch; color: var(--ink-dim); }
   .contact-links {
-    margin-top: 42px;
+    margin-top: 36px;
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 1px;
@@ -1302,6 +1436,7 @@
 
 <main id="top">
   <header class="hero">
+    <canvas class="hero-net" id="heroNet" aria-hidden="true"></canvas>
     <div class="wrap hero-grid">
       <div class="hero-inner">
         <span class="eyebrow" data-i18n="hero.eyebrow">Thiès, Sénégal · missions à distance</span>
@@ -1325,13 +1460,13 @@
           <a href="#projects" class="btn btn-ghost" data-i18n="hero.projects">Voir mes projets</a>
         </div>
         <ul class="hero-facts">
-          <li data-i18n="hero.fact1"><b>2</b> phases de migration AWS déployées</li>
-          <li data-i18n="hero.fact2"><b>1</b> commande client en cours</li>
-          <li data-i18n="hero.fact3"><b>4</b> applications développées</li>
+          <li data-i18n="hero.fact1"><b>16/20</b> projet de fin de licence (Douane)</li>
+          <li data-i18n="hero.fact2"><b>2</b> phases de migration AWS déployées</li>
+          <li data-i18n="hero.fact3"><b>1</b> commande client en cours</li>
         </ul>
       </div>
       <div class="hero-photo">
-        <img src="assets/malick-portrait.jpg" alt="Portrait de Malick" width="336" height="392" />
+        <img src="assets/malick-portrait.jpg" alt="Portrait de Malick Ba" width="720" height="720" />
       </div>
     </div>
   </header>
@@ -1366,7 +1501,7 @@
     </div>
   </section>
 
-  <section id="services" class="section">
+  <section id="services" class="section alt">
     <div class="wrap">
       <div class="section-head">
         <span class="eyebrow">$ ls services/</span>
@@ -1422,7 +1557,7 @@
     </div>
   </section>
 
-  <section id="cloud" class="section">
+  <section id="cloud" class="section alt">
     <div class="wrap">
       <div class="section-head">
         <span class="eyebrow">$ git log --graph migration/</span>
@@ -1480,6 +1615,7 @@
       <div class="wrap">
         <span class="eyebrow">$ ssh malick@contact</span>
         <h2 data-i18n="contact.title">On travaille ensemble ?</h2>
+      <p class="contact-lede" data-i18n="contact.lede">Décrivez votre projet en quelques lignes par e-mail : je reviens vers vous avec des questions précises, puis un devis écrit.</p>
         <div class="contact-links" id="contactLinks"></div>
         <div class="foot-line">
           <span data-i18n="foot.credit">conçu &amp; développé par Malick Ba</span>
@@ -1502,7 +1638,7 @@
   "use strict";
 
   const EN = {
-    "meta.title": "Malick Ba — Freelance Full-Stack Developer",
+    "meta.title": "Malick Ba — Full-Stack Developer · Web, Mobile & AWS Cloud",
     "nav.about": "About",
     "nav.services": "Services",
     "nav.projects": "Projects",
@@ -1516,9 +1652,9 @@
     "term.label": "Introduction terminal",
     "hero.cta": "Let's discuss your project →",
     "hero.projects": "See my projects",
-    "hero.fact1": "<b>2</b> AWS migration phases deployed",
-    "hero.fact2": "<b>1</b> client project in progress",
-    "hero.fact3": "<b>4</b> apps built",
+    "hero.fact1": "<b>16/20</b> bachelor's final project (Douane)",
+    "hero.fact2": "<b>2</b> AWS migration phases deployed",
+    "hero.fact3": "<b>1</b> client project in progress",
 
     "about.title": "Understand before building",
     "about.p1": "Making a system work isn't enough for me: I want to understand why it works, to the point where I can explain it and rebuild it from scratch.",
@@ -1574,6 +1710,7 @@
     "skills.title": "My toolbox",
 
     "contact.title": "Shall we work together?",
+    "contact.lede": "Describe your project in a few lines by email: I'll come back with specific questions, then a written quote.",
     "foot.credit": "designed &amp; built by Malick Ba",
     "foot.place": "Thiès, Senegal",
 
@@ -1709,7 +1846,12 @@
       },
       stack: ["Next.js", "TypeScript", "PostgreSQL", "Prisma", "Socket.io", "React Native"],
       team: ["Alpha Oumar Diallo"],
-      extra: [[{ fr: "Statut", en: "Status" }, { fr: "Déployé en démo — Render", en: "Demo deployment — Render" }]],
+      highlights: [
+        { fr: "Mises simultanées sécurisées par un verrou PostgreSQL (SELECT … FOR UPDATE)", en: "Simultaneous bids made safe with a PostgreSQL row lock (SELECT … FOR UPDATE)" },
+        { fr: "Fin d'enchère prolongée de 3 min après une mise de dernière minute", en: "Auction end extended by 3 min after a last-minute bid" },
+        { fr: "Revente automatique si le gagnant ne paie pas sous 48 h", en: "Automatic resale if the winner doesn't pay within 48 h" },
+      ],
+      extra: [[{ fr: "Statut", en: "Status" }, { fr: "Démo sur Render · soutenu 16/20", en: "Demo on Render · graded 16/20" }]],
       ci: ["passed", { fr: "✓ démo déployée", en: "✓ demo deployed" }],
       images: [
         { src: "assets/projects/douane-encheres/01-dashboard-igf.png", alt: { fr: "Tableau de bord agent IGF de Douane Enchères SN, avec adjudications, cautions séquestrées et conformité des paiements", en: "IGF officer dashboard on Douane Enchères SN, with awarded lots, escrowed deposits and payment compliance" } },
@@ -1722,21 +1864,27 @@
       title: "Scolarité → AWS",
       featured: true,
       anchor: "#cloud",
+      fit: "contain",
       desc: {
-        fr: "Migration d'une application universitaire (Node.js, MySQL) d'une VM locale vers AWS : réseau privé sans SSH, base RDS chiffrée, secrets et fichiers sortis du serveur.",
-        en: "Migrating a university app (Node.js, MySQL) from a local VM to AWS: private network with no SSH, encrypted RDS database, secrets and files moved off the server.",
+        fr: "Migration d'une application universitaire (Node.js, MySQL) d'une VM locale vers AWS, en équipe de 5, étape par étape.",
+        en: "Migrating a university app (Node.js, MySQL) from a local VM to AWS, in a team of 5, step by step.",
       },
+      highlights: [
+        { fr: "0 port SSH ouvert : administration par Session Manager", en: "0 SSH ports open: managed through Session Manager" },
+        { fr: "0 mot de passe sur le disque : identifiants dans Secrets Manager", en: "0 passwords on disk: credentials in Secrets Manager" },
+        { fr: "Base RDS isolée d'Internet, connexion chiffrée en TLS", en: "RDS database isolated from the Internet, TLS-encrypted connection" },
+      ],
       role: {
-        fr: "Membre 1 de l'équipe : l'application, le déploiement Rehost sur EC2 (script en 13 étapes) et le passage du code à RDS, Secrets Manager et S3.",
-        en: "Team member 1: the application, the Rehost deployment on EC2 (13-step script) and moving the code to RDS, Secrets Manager and S3.",
+        fr: "Membre 1 : l'application, son déploiement sur EC2 (script en 13 étapes) et son passage à RDS, Secrets Manager et S3.",
+        en: "Member 1: the application, its deployment on EC2 (13-step script) and its move to RDS, Secrets Manager and S3.",
       },
-      stack: ["AWS EC2", "RDS MySQL", "S3", "VPC · NAT", "IAM · MFA", "Secrets Manager", "Session Manager", "Node.js", "Bash", "systemd"],
+      stack: ["AWS EC2", "RDS", "S3", "VPC · NAT", "IAM · MFA", "Bash"],
       team: ["Pape", "Pagaye", "Alpha", "Saidou"],
       extra: [[{ fr: "Statut", en: "Status" }, { fr: "Phases 1 et 2 déployées, 3 et 4 en cours", en: "Phases 1–2 deployed, 3–4 in progress" }]],
       ci: ["passed", { fr: "✓ phase 2 passed", en: "✓ phase 2 passed" }],
       images: [
-        { src: "assets/projects/scolarite-aws/01-pipeline-migration.png", alt: { fr: "Pipeline de la migration : VM locale, Rehost, Replatform validés ; haute disponibilité et hybride en cours", en: "Migration pipeline: local VM, Rehost and Replatform passed; high availability and hybrid in progress" } },
         { src: "assets/projects/scolarite-aws/02-architecture-phase2.png", alt: { fr: "Architecture de la phase 2 : EC2 privée, NAT, point de terminaison S3, RDS isolée en TLS, Secrets Manager et IAM au moindre privilège", en: "Phase 2 architecture: private EC2, NAT, S3 endpoint, isolated RDS over TLS, Secrets Manager and least-privilege IAM" } },
+        { src: "assets/projects/scolarite-aws/01-pipeline-migration.png", alt: { fr: "Pipeline de la migration : VM locale, Rehost, Replatform validés ; haute disponibilité et hybride en cours", en: "Migration pipeline: local VM, Rehost and Replatform passed; high availability and hybrid in progress" } },
         { src: "assets/projects/scolarite-aws/03-deploiement-phase1.png", alt: { fr: "Fin du script de déploiement de la phase 1 sur l'EC2 : données fictives, service systemd, /health OK", en: "End of the phase 1 deployment script on EC2: seed data, systemd service, /health OK" } },
         { src: "assets/projects/scolarite-aws/04-deploiement-phase2.png", alt: { fr: "Déploiement de la phase 2 par Session Manager : certificat RDS, secret lu par le rôle de l'instance, connexion TLS vers RDS", en: "Phase 2 deployment through Session Manager: RDS certificate, secret read by the instance role, TLS connection to RDS" } },
         { src: "assets/projects/scolarite-aws/05-demo-preuve.png", alt: { fr: "Démonstration : un étudiant fictif s'inscrit et dépose une pièce, retrouvée avec la même clé dans S3 et dans RDS (ID du compte masqué)", en: "Demo: a fake student signs up and uploads a document, found under the same key in S3 and RDS (account ID hidden)" } },
@@ -1820,13 +1968,16 @@
   ];
 
   // Catégorie → compétences
+  // Catégorie → [compétence, projets où elle a servi]. Rendu comme un fichier stack.yml.
+  // Un tableau de projets vide = pas de commentaire (compétence sans projet public).
+  const DOUANE = "douane-encheres", NDA = "ndaanaan-institut", AWS = "scolarite-aws", NATT = "natt-bi", BUNTU = "buntu-liggeey", NOUR = "nour";
   const SKILLS = [
-    ["Backend", ["Node.js / Express", "Laravel", { fr: "API REST", en: "REST APIs" }, "Socket.io", "Java"]],
-    ["Frontend & Mobile", ["Next.js", "React", "Flutter", "React Native", "TypeScript", "JavaFX"]],
-    ["Data", ["PostgreSQL", "MySQL", "Prisma", "Eloquent ORM", { fr: "Modélisation UML", en: "UML modeling" }]],
-    ["Cloud & Ops", ["AWS : EC2, RDS, S3", "VPC · NAT · Security Groups", "IAM · MFA", "Secrets Manager", "Session Manager", "Linux · systemd", "Bash", "Vagrant · VirtualBox"]],
-    [{ fr: "Outils", en: "Tools" }, ["Git / GitHub", "Docker", "Firebase", "Render", "Figma"]],
-    // AJOUTER UNE COMPÉTENCE ICI ↓ (dans le tableau de la bonne catégorie)
+    ["backend", [["Node.js / Express", [AWS, DOUANE]], ["Laravel", [NDA, NATT]], [{ fr: "API REST", en: "REST APIs" }, [DOUANE, NDA]], ["Socket.io", [DOUANE]], ["Java", [BUNTU]]]],
+    ["frontend_mobile", [["Next.js", [DOUANE, NDA]], ["React", [DOUANE]], ["Flutter", [NDA]], ["React Native", [DOUANE]], ["TypeScript", [DOUANE]], ["JavaFX", [BUNTU]]]],
+    ["data", [["PostgreSQL", [DOUANE, NATT]], ["MySQL", [AWS, BUNTU]], ["Prisma", [DOUANE]], ["Eloquent ORM", [NATT]], [{ fr: "Modélisation UML", en: "UML modeling" }, [BUNTU]]]],
+    ["cloud_ops", [["AWS EC2 · RDS · S3", [AWS]], ["VPC · NAT · Security Groups", [AWS]], ["IAM · MFA", [AWS]], ["Secrets Manager", [AWS]], ["Session Manager", [AWS]], ["Linux · systemd", [AWS]], ["Bash", [AWS]], ["Vagrant · VirtualBox", [AWS]]]],
+    [{ fr: "outils", en: "tools" }, [["Git / GitHub", [{ fr: "tous les projets", en: "every project" }]], ["Docker", []], ["Firebase", [NDA]], ["Render", [DOUANE]], ["Figma", [NDA, NOUR]]]],
+    // AJOUTER UNE COMPÉTENCE ICI ↓ : ["Nom", [projets]] dans la bonne catégorie
   ];
 
   const CONTACT = [
@@ -1878,7 +2029,7 @@
         </button>` : "";
       // Typographie : espace avant les deux-points en français seulement
       const colon = I18N.lang === "fr" ? " : " : ": ";
-      const classes = ["project-card", p.featured ? "featured" : "", p.video ? "portrait" : ""].filter(Boolean).join(" ");
+      const classes = ["project-card", p.featured ? "featured" : "", p.video ? "portrait" : "", p.fit === "contain" ? "fit-contain" : ""].filter(Boolean).join(" ");
       return `
       <article class="${classes}">
         <div class="card-media">${coverBlock}</div>
@@ -1886,6 +2037,7 @@
           ${thumbs}
           <h3>${esc(p.title)}</h3>
           <p class="desc">${esc(p.desc)}</p>
+          ${p.highlights ? `<ul class="highlights">${p.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
           <p class="role"><b>${esc(t("projects.role", "Mon rôle"))}</b>${esc(p.role)}</p>
           <div class="stack-row">${p.stack.map((s) => `<span class="chip">${esc(s)}</span>`).join("")}</div>
           ${p.caseStudy ? `<a class="case-link" href="${esc(p.caseStudy)}">${esc(t("projects.case", "Lire l'étude de cas"))} <span aria-hidden="true">→</span></a>` : ""}
@@ -1914,12 +2066,20 @@
 
   function renderSkills() {
     const grid = document.getElementById("skillsGrid");
-    grid.innerHTML = pick(SKILLS).map(([cat, items]) => `
-      <div class="skill-cat">
-        <span class="eyebrow">${esc(cat)}</span>
-        <div class="chip-cluster">${items.map((s) => `<span class="chip">${esc(s)}</span>`).join("")}</div>
-      </div>
-    `).join("");
+    grid.innerHTML = `
+      <div class="yml reveal">
+        <div class="term-chrome" aria-hidden="true">
+          <span class="cover-dots"><span></span><span></span><span></span></span>
+          <span class="term-title">~/stack.yml</span>
+        </div>
+        <div class="yml-body">${pick(SKILLS).map(([cat, items]) => `
+          <div class="yml-block">
+            <div class="y-key">${esc(cat)}:</div>
+            <ul>${items.map(([name, where]) => `<li><span class="y-dash">- </span><span class="y-val">${esc(name)}</span>${where.length ? `<span class="y-com"> # ${esc(where.join(", "))}</span>` : ""}</li>`).join("")}</ul>
+          </div>`).join("")}
+        </div>
+      </div>`;
+    grid.querySelectorAll(".reveal").forEach((el) => el.classList.add("in-view"));
   }
 
   function renderContact() {
@@ -2261,6 +2421,78 @@
     const i = (window.PROJECTS_DATA || []).findIndex((p) => p.id === "scolarite-aws");
     if (i >= 0) window.openGallery(i, 2);
   });
+
+  /* ---------- Réseau de nœuds dans le hero (canvas) ---------- */
+  (function heroNet() {
+    const cv = document.getElementById("heroNet");
+    const hero = cv && cv.parentElement;
+    if (!cv || !cv.getContext) return;
+    const ctx = cv.getContext("2d");
+    let w = 0, h = 0, nodes = [], running = false, raf = 0;
+    const mouse = { x: -9999, y: -9999 };
+    const color = () => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#3fb950";
+    let rgb = "63,185,80";
+    function readColor() {
+      const c = color();
+      const m = c.match(/^#([0-9a-f]{6})$/i);
+      if (m) rgb = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)).join(",");
+    }
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = hero.clientWidth; h = hero.clientHeight;
+      cv.width = w * dpr; cv.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const n = Math.max(18, Math.min(60, Math.round((w * h) / 26000)));
+      nodes = Array.from({ length: n }, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.25, vy: (Math.random() - 0.5) * 0.25,
+        r: 1 + Math.random() * 1.6,
+      }));
+    }
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      const LINK = 130;
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j], dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy);
+          if (d < LINK) {
+            ctx.strokeStyle = `rgba(${rgb},${(1 - d / LINK) * 0.22})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+        }
+        const md = Math.hypot(a.x - mouse.x, a.y - mouse.y);
+        if (md < 170) {
+          ctx.strokeStyle = `rgba(${rgb},${(1 - md / 170) * 0.5})`;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+        }
+        ctx.fillStyle = `rgba(${rgb},0.55)`;
+        ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    function step() {
+      for (const a of nodes) {
+        a.x += a.vx; a.y += a.vy;
+        if (a.x < 0 || a.x > w) a.vx *= -1;
+        if (a.y < 0 || a.y > h) a.vy *= -1;
+      }
+      draw();
+      if (running) raf = requestAnimationFrame(step);
+    }
+    readColor(); resize(); draw();
+    window.addEventListener("resize", () => { resize(); draw(); });
+    // Le thème change la couleur des nœuds
+    new MutationObserver(() => { readColor(); draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    if (reduce) return; // image fixe, sans mouvement
+    hero.addEventListener("mousemove", (e) => { const r = hero.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
+    hero.addEventListener("mouseleave", () => { mouse.x = mouse.y = -9999; });
+    // On n'anime que lorsque le hero est visible (économie de batterie)
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !running) { running = true; raf = requestAnimationFrame(step); }
+      else if (!e.isIntersecting) { running = false; cancelAnimationFrame(raf); }
+    }).observe(hero);
+  })();
 
   /* ---------- Apparitions au défilement ---------- */
   document.querySelectorAll(".section-head, .service-card, .process").forEach((el) => el.classList.add("reveal"));
