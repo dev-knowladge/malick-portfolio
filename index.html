@@ -1,7 +1,10 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" translate="no">
 <head>
 <meta charset="UTF-8" />
+<!-- Le site a son propre bouton FR/EN : on empêche la traduction automatique de Chrome,
+     qui abîmait les commandes ($ cat → « chat ») et les libellés du menu -->
+<meta name="google" content="notranslate" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Malick Ba — Développeur Full-Stack · Web, Mobile &amp; Cloud AWS</title>
 <meta name="description" content="De Thiès au cloud : je conçois vos applications web et mobiles, puis je les mets en production sur Linux et AWS. Disponible pour des missions à distance." />
@@ -159,6 +162,7 @@
     position: sticky;
     top: 0;
     z-index: 40;
+    transition: transform 0.3s ease;
     background: color-mix(in srgb, var(--paper) 88%, transparent);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border);
@@ -212,6 +216,7 @@
     mask-image: linear-gradient(to right, black calc(100% - 18px), transparent);
   }
   .nav-links::-webkit-scrollbar { display: none; }
+  .nav.nav-hidden { transform: translateY(-100%); }
   .nav-links { margin-left: auto; }
   .lang-toggle {
     flex: 0 0 auto;
@@ -908,6 +913,27 @@
     line-height: 1.12;
     margin-top: 14px;
   }
+  /* Nébuleuses derrière les projets : dégradés déjà flous qu'on se contente de
+     déplacer (transform), sans filtre blur → calcul confié à la carte graphique */
+  #projects { position: relative; overflow: hidden; }
+  #projects > .wrap { position: relative; z-index: 1; }
+  #projects::before, #projects::after {
+    content: ""; position: absolute; pointer-events: none; border-radius: 50%; will-change: transform;
+  }
+  #projects::before {
+    width: 960px; height: 760px; left: -320px; top: 6%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent-3) 42%, transparent), color-mix(in srgb, var(--accent-2) 18%, transparent) 55%, transparent);
+    animation: nebula-a 34s ease-in-out infinite alternate;
+  }
+  #projects::after {
+    width: 1040px; height: 820px; right: -380px; top: 34%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 34%, transparent), color-mix(in srgb, var(--accent-2) 20%, transparent) 50%, transparent);
+    animation: nebula-b 42s ease-in-out infinite alternate;
+  }
+  :root[data-theme="light"] #projects::before, :root[data-theme="light"] #projects::after { opacity: 0.55; }
+  @keyframes nebula-a { from { transform: translate(0, 0) scale(1) rotate(0deg); } to { transform: translate(220px, 140px) scale(1.18) rotate(25deg); } }
+  @keyframes nebula-b { from { transform: translate(0, 0) scale(1.1) rotate(0deg); } to { transform: translate(-260px, -180px) scale(0.92) rotate(-30deg); } }
+
   /* Filigranes : plan réseau derrière la section Cloud, invite de commande derrière Contact */
   #cloud { position: relative; overflow: hidden; }
   #cloud::before {
@@ -1884,8 +1910,11 @@
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved === "fr" || saved === "en") return saved;
     } catch (e) { /* stockage indisponible : on ignore */ }
-    const nav = (navigator.language || "fr").toLowerCase();
-    return nav.startsWith("fr") ? "fr" : "en";
+    // Français si le visiteur le comprend (même en 2e langue), anglais seulement si son
+    // appareil est en anglais sans français ; français pour toutes les autres langues
+    const langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "fr"]).map((l) => String(l).toLowerCase());
+    if (langs.some((l) => l.startsWith("fr"))) return "fr";
+    return langs[0].startsWith("en") ? "en" : "fr";
   }
 
   // Mémorise le français d'origine la première fois, pour pouvoir y revenir
@@ -2640,6 +2669,25 @@
       if (e.isIntersecting && !running) { running = true; raf = requestAnimationFrame(step); }
       else if (!e.isIntersecting) { running = false; cancelAnimationFrame(raf); }
     }).observe(hero);
+  })();
+
+  /* ---------- Menu du haut : se cache en descendant, revient en remontant ---------- */
+  (function autoHideNav() {
+    const nav = document.querySelector(".nav");
+    let lastY = window.scrollY, ticking = false;
+    window.addEventListener("scroll", () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = window.scrollY;
+        if (y > lastY + 6 && y > 140) nav.classList.add("nav-hidden");
+        else if (y < lastY - 6 || y <= 140) nav.classList.remove("nav-hidden");
+        lastY = y;
+        ticking = false;
+      });
+    }, { passive: true });
+    // Au clavier, le menu réapparaît dès qu'on y met le focus
+    nav.addEventListener("focusin", () => nav.classList.remove("nav-hidden"));
   })();
 
   /* ---------- Apparitions au défilement ---------- */

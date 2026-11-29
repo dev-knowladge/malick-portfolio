@@ -1,7 +1,10 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" translate="no">
 <head>
 <meta charset="UTF-8" />
+<!-- Le site a son propre bouton FR/EN : on empêche la traduction automatique de Chrome,
+     qui abîmait les commandes ($ cat → « chat ») et les libellés du menu -->
+<meta name="google" content="notranslate" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Douane Enchères SN — Étude de cas · Malick Ba</title>
 <meta name="description" content="Étude de cas : plateforme d'enchères en ligne en temps réel pour les véhicules saisis par la Douane sénégalaise." />
@@ -595,7 +598,9 @@
       const saved = localStorage.getItem(KEY);
       if (saved === "fr" || saved === "en") return saved;
     } catch (e) { /* stockage indisponible */ }
-    return (navigator.language || "fr").toLowerCase().startsWith("fr") ? "fr" : "en";
+    const langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "fr"]).map((l) => String(l).toLowerCase());
+    if (langs.some((l) => l.startsWith("fr"))) return "fr";
+    return langs[0].startsWith("en") ? "en" : "fr";
   }
 
   function apply(lang) {
