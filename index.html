@@ -216,7 +216,8 @@
     mask-image: linear-gradient(to right, black calc(100% - 18px), transparent);
   }
   .nav-links::-webkit-scrollbar { display: none; }
-  .nav.nav-hidden { transform: translateY(-100%); }
+  /* Barres masquées pendant la lecture (classe posée sur body au défilement) */
+  body.ui-hidden .nav { transform: translateY(-100%); }
   .nav-links { margin-left: auto; }
   .lang-toggle {
     flex: 0 0 auto;
@@ -1333,7 +1334,10 @@
     }
     .dock a svg { width: 19px; height: 19px; }
     .dock a.active { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
-    body .chat-widget { bottom: 88px; right: 14px; }
+    body .chat-widget { bottom: 88px; right: 14px; transition: bottom 0.3s ease; }
+    .dock { transition: transform 0.3s ease, opacity 0.3s ease; }
+    body.ui-hidden .dock { transform: translate(-50%, 150%); opacity: 0; pointer-events: none; }
+    body.ui-hidden .chat-widget { bottom: 16px; }
     body { padding-bottom: 76px; }
   }
 
@@ -2802,20 +2806,20 @@
   /* ---------- Menu du haut : se cache en descendant, revient en remontant ---------- */
   (function autoHideNav() {
     const nav = document.querySelector(".nav");
-    let lastY = window.scrollY, ticking = false;
+    let lastY = window.scrollY;
+    // Décision prise à chaque défilement (deux lectures et une classe : très léger)
     window.addEventListener("scroll", () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        const y = window.scrollY;
-        if (y > lastY + 6 && y > 140) nav.classList.add("nav-hidden");
-        else if (y < lastY - 6 || y <= 140) nav.classList.remove("nav-hidden");
-        lastY = y;
-        ticking = false;
-      });
+      const y = window.scrollY;
+      const enBas = y + window.innerHeight >= document.documentElement.scrollHeight - 80;
+      if (Math.abs(y - lastY) < 6 && y > 140 && !enBas) return; // ignore les micro-mouvements
+      if (y > lastY && y > 140 && !enBas) document.body.classList.add("ui-hidden");
+      else document.body.classList.remove("ui-hidden");
+      lastY = y;
     }, { passive: true });
     // Au clavier, le menu réapparaît dès qu'on y met le focus
-    nav.addEventListener("focusin", () => nav.classList.remove("nav-hidden"));
+    nav.addEventListener("focusin", () => document.body.classList.remove("ui-hidden"));
+    const dock = document.querySelector(".dock");
+    if (dock) dock.addEventListener("focusin", () => document.body.classList.remove("ui-hidden"));
   })();
 
   /* ---------- Apparitions au défilement ---------- */
