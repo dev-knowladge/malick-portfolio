@@ -913,26 +913,13 @@
     line-height: 1.12;
     margin-top: 14px;
   }
-  /* Nébuleuses derrière les projets : dégradés déjà flous qu'on se contente de
-     déplacer (transform), sans filtre blur → calcul confié à la carte graphique */
-  #projects { position: relative; overflow: hidden; }
+  /* Cosmos derrière les projets : un canvas « collant » de la taille de l'écran
+     (on ne dessine que ce qui est visible), à l'intérieur d'un calque qui couvre
+     toute la section. overflow: clip (et pas hidden) pour garder sticky actif. */
+  #projects { position: relative; overflow: clip; }
   #projects > .wrap { position: relative; z-index: 1; }
-  #projects::before, #projects::after {
-    content: ""; position: absolute; pointer-events: none; border-radius: 50%; will-change: transform;
-  }
-  #projects::before {
-    width: 960px; height: 760px; left: -320px; top: 6%;
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent-3) 42%, transparent), color-mix(in srgb, var(--accent-2) 18%, transparent) 55%, transparent);
-    animation: nebula-a 34s ease-in-out infinite alternate;
-  }
-  #projects::after {
-    width: 1040px; height: 820px; right: -380px; top: 34%;
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 34%, transparent), color-mix(in srgb, var(--accent-2) 20%, transparent) 50%, transparent);
-    animation: nebula-b 42s ease-in-out infinite alternate;
-  }
-  :root[data-theme="light"] #projects::before, :root[data-theme="light"] #projects::after { opacity: 0.55; }
-  @keyframes nebula-a { from { transform: translate(0, 0) scale(1) rotate(0deg); } to { transform: translate(220px, 140px) scale(1.18) rotate(25deg); } }
-  @keyframes nebula-b { from { transform: translate(0, 0) scale(1.1) rotate(0deg); } to { transform: translate(-260px, -180px) scale(0.92) rotate(-30deg); } }
+  .cosmos-wrap { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+  .cosmos { position: sticky; top: 0; display: block; width: 100%; height: 100vh; }
 
   /* Filigranes : plan réseau derrière la section Cloud, invite de commande derrière Contact */
   #cloud { position: relative; overflow: hidden; }
@@ -1674,6 +1661,7 @@
   </section>
 
   <section id="projects" class="section">
+    <div class="cosmos-wrap" aria-hidden="true"><canvas class="cosmos" id="cosmos"></canvas></div>
     <div class="wrap">
       <div class="section-head">
         <span class="eyebrow">$ ls ~/projets</span>
@@ -2669,6 +2657,146 @@
       if (e.isIntersecting && !running) { running = true; raf = requestAnimationFrame(step); }
       else if (!e.isIntersecting) { running = false; cancelAnimationFrame(raf); }
     }).observe(hero);
+  })();
+
+  /* ---------- Cosmos derrière les projets (canvas) ----------
+     Étoiles sur 3 profondeurs (parallaxe au défilement, scintillement),
+     nébuleuses texturées pré-dessinées une seule fois puis simplement
+     déplacées, étoile filante de temps en temps. Pause hors écran. */
+  (function cosmos() {
+    const cv = document.getElementById("cosmos");
+    if (!cv || !cv.getContext) return;
+    const section = document.getElementById("projects");
+    const ctx = cv.getContext("2d");
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    let W = 0, H = 0, dpr = 1, stars = [], nebulae = [], shooting = null, nextShot = 0, running = false, raf = 0;
+
+    // Une nébuleuse = des centaines de petits nuages colorés le long de « bras »,
+    // fusionnés en mode additif, puis creusés par des bandes de poussière sombre.
+    function makeNebula(size, palette) {
+      const c = document.createElement("canvas");
+      c.width = c.height = size;
+      const g = c.getContext("2d");
+      g.globalCompositeOperation = "lighter";
+      const arms = 3, cx = size / 2, cy = size / 2;
+      for (let a = 0; a < arms; a++) {
+        const ang0 = rnd(0, Math.PI * 2), curl = rnd(1.2, 2.4);
+        for (let i = 0; i < 70; i++) {
+          const t = i / 70, ang = ang0 + t * curl, rad = t * size * 0.42;
+          const x = cx + Math.cos(ang) * rad + rnd(-40, 40), y = cy + Math.sin(ang) * rad * 0.7 + rnd(-40, 40);
+          const r = rnd(size * 0.04, size * 0.13) * (1 - t * 0.5);
+          const col = palette[(Math.random() * palette.length) | 0];
+          const gr = g.createRadialGradient(x, y, 0, x, y, r);
+          gr.addColorStop(0, `rgba(${col},${rnd(0.05, 0.11)})`);
+          gr.addColorStop(1, `rgba(${col},0)`);
+          g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+        }
+      }
+      // cœur plus lumineux
+      const core = g.createRadialGradient(cx, cy, 0, cx, cy, size * 0.16);
+      core.addColorStop(0, `rgba(${palette[0]},0.22)`); core.addColorStop(1, `rgba(${palette[0]},0)`);
+      g.fillStyle = core; g.beginPath(); g.arc(cx, cy, size * 0.16, 0, Math.PI * 2); g.fill();
+      // bandes de poussière
+      g.globalCompositeOperation = "destination-out";
+      for (let i = 0; i < 26; i++) {
+        const x = rnd(size * 0.2, size * 0.8), y = rnd(size * 0.2, size * 0.8), r = rnd(size * 0.03, size * 0.09);
+        const gr = g.createRadialGradient(x, y, 0, x, y, r);
+        gr.addColorStop(0, "rgba(0,0,0,0.35)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      }
+      // étoiles nées dans la nébuleuse
+      g.globalCompositeOperation = "lighter";
+      for (let i = 0; i < 40; i++) {
+        const x = cx + rnd(-size * 0.35, size * 0.35), y = cy + rnd(-size * 0.25, size * 0.25);
+        g.fillStyle = `rgba(255,255,255,${rnd(0.3, 0.8)})`; g.fillRect(x, y, rnd(0.6, 1.6), rnd(0.6, 1.6));
+      }
+      return c;
+    }
+
+    function setup() {
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = W * dpr; cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const field = H * 2;
+      const n = Math.round(Math.min(320, (W * H) / 4200));
+      stars = Array.from({ length: n }, () => {
+        const depth = [0.25, 0.55, 1][(Math.random() * 3) | 0];
+        const hue = Math.random();
+        return {
+          x: Math.random() * W, y: Math.random() * field, depth,
+          r: rnd(0.4, 1.1) * (0.6 + depth * 0.7),
+          base: rnd(0.35, 0.95), sp: rnd(0.6, 2.2), ph: rnd(0, 6.3),
+          col: hue < 0.15 ? "170,200,255" : hue < 0.25 ? "255,225,180" : "255,255,255",
+        };
+      });
+      if (!nebulae.length) {
+        const s = Math.min(900, Math.max(520, W * 0.7));
+        nebulae = [
+          { img: makeNebula(s, ["150,90,255", "88,166,255", "210,120,255", "60,90,200"]), fx: 0.18, fy: 0.3, drift: 1, rot: 0.00002 },
+          { img: makeNebula(s * 0.85, ["63,185,80", "40,160,200", "88,166,255", "30,120,110"]), fx: 0.82, fy: 0.72, drift: -1, rot: -0.000015 },
+        ];
+      }
+    }
+
+    function draw(t) {
+      const light = document.documentElement.dataset.theme === "light";
+      ctx.clearRect(0, 0, W, H);
+      // avancement dans la section (0 → 1) pour la parallaxe
+      const r = section.getBoundingClientRect();
+      const prog = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - H)));
+      // nébuleuses : dérive lente + légère rotation, plus discrètes en thème clair
+      ctx.globalAlpha = light ? 0.28 : 0.9;
+      for (const nb of nebulae) {
+        const x = nb.fx * W + Math.sin(t * 0.00005) * 60 * nb.drift;
+        const y = nb.fy * H + Math.cos(t * 0.00004) * 40 * nb.drift - prog * 160 * nb.drift;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(t * nb.rot);
+        ctx.drawImage(nb.img, -nb.img.width / 2, -nb.img.height / 2);
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+      // étoiles : les plus proches glissent plus vite quand on défile
+      const field = H * 2, scroll = prog * H * 1.2;
+      for (const s of stars) {
+        let y = (s.y - scroll * s.depth) % field; if (y < 0) y += field;
+        if (y > H) continue;
+        const a = s.base * (0.55 + 0.45 * Math.sin(t * 0.001 * s.sp + s.ph));
+        ctx.fillStyle = light ? `rgba(30,45,70,${a * 0.45})` : `rgba(${s.col},${a})`;
+        ctx.beginPath(); ctx.arc(s.x, y, s.r, 0, Math.PI * 2); ctx.fill();
+        if (!light && s.r > 1.1 && a > 0.8) { // petite croix de diffraction sur les plus brillantes
+          ctx.fillRect(s.x - s.r * 3, y - 0.3, s.r * 6, 0.6); ctx.fillRect(s.x - 0.3, y - s.r * 3, 0.6, s.r * 6);
+        }
+      }
+      // étoile filante (thème sombre seulement)
+      if (!light) {
+        if (!shooting && t > nextShot) {
+          const fromLeft = Math.random() < 0.5;
+          shooting = { x: fromLeft ? rnd(-50, W * 0.4) : rnd(W * 0.6, W + 50), y: rnd(-20, H * 0.4), vx: (fromLeft ? 1 : -1) * rnd(9, 14), vy: rnd(3, 6), life: 1 };
+        }
+        if (shooting) {
+          const sh = shooting, len = 18;
+          const gr = ctx.createLinearGradient(sh.x, sh.y, sh.x - sh.vx * len, sh.y - sh.vy * len);
+          gr.addColorStop(0, `rgba(255,255,255,${sh.life})`); gr.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.strokeStyle = gr; ctx.lineWidth = 1.6; ctx.beginPath();
+          ctx.moveTo(sh.x, sh.y); ctx.lineTo(sh.x - sh.vx * len, sh.y - sh.vy * len); ctx.stroke();
+          sh.x += sh.vx; sh.y += sh.vy; sh.life -= 0.012;
+          if (sh.life <= 0 || sh.x < -300 || sh.x > W + 300 || sh.y > H + 100) { shooting = null; nextShot = t + rnd(5000, 11000); }
+        }
+      }
+    }
+
+    function loop(t) { draw(t); if (running) raf = requestAnimationFrame(loop); }
+    setup(); nextShot = performance.now() + 2500; draw(performance.now());
+    window.addEventListener("resize", () => { setup(); draw(performance.now()); });
+    new MutationObserver(() => draw(performance.now())).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    if (reduce) { // ciel fixe, sans mouvement
+      window.addEventListener("scroll", () => draw(0), { passive: true });
+      return;
+    }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !running) { running = true; raf = requestAnimationFrame(loop); }
+      else if (!e.isIntersecting) { running = false; cancelAnimationFrame(raf); }
+    }).observe(section);
   })();
 
   /* ---------- Menu du haut : se cache en descendant, revient en remontant ---------- */
