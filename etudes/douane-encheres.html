@@ -5,6 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Douane Enchères SN — Étude de cas · Malick Ba</title>
 <meta name="description" content="Étude de cas : plateforme d'enchères en ligne en temps réel pour les véhicules saisis par la Douane sénégalaise." />
+<meta name="author" content="Malick Ba" />
+<meta name="theme-color" content="#0d1117" />
+<link rel="canonical" href="https://malick-portfolio.vercel.app/etudes/douane-encheres.html" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Malick Ba" />
+<meta property="og:locale" content="fr_FR" />
+<meta property="og:url" content="https://malick-portfolio.vercel.app/etudes/douane-encheres.html" />
+<meta property="og:title" content="Douane Enchères SN — Étude de cas" />
+<meta property="og:description" content="Enchères en temps réel pour les véhicules saisis par la douane : mises simultanées, prolongation des fins d'enchères, application mobile." />
+<meta property="og:image" content="https://malick-portfolio.vercel.app/assets/og/og-douane.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://malick-portfolio.vercel.app/assets/og/og-douane.jpg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -155,6 +172,43 @@
   .challenge .num { font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent); padding-top: 5px; }
   .challenge h3 { font-size: 1.25rem; margin-bottom: 10px; }
   .challenge p + p { margin-top: 12px; }
+  /* ---- Course de deux mises (animation SVG, boucle de 10 s) ---- */
+  .race { margin: 20px 0 0; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .race svg { width: 100%; height: auto; display: block; }
+  .race figcaption { padding: 10px 16px; border-top: 1px solid var(--border); font-size: 0.82rem; color: var(--ink-dim); }
+  .race .box rect { fill: var(--paper); stroke: var(--border); stroke-width: 1.2; }
+  .race .lockbox rect { stroke: var(--status); }
+  .race text { font-family: var(--font-mono); font-size: 12px; fill: var(--ink); }
+  .race .sub { fill: var(--ink-dim); font-size: 11px; }
+  .race .wire { stroke: var(--border); stroke-width: 1.5; stroke-dasharray: 4 4; fill: none; }
+  .race .r-tag { fill: var(--status); font-size: 11px; }
+  .race .r-ok { fill: var(--accent); font-weight: 700; }
+  .race .r-ko { fill: #e5534b; font-weight: 700; }
+  .race .r-pa { fill: var(--accent); animation: r-pa 10s infinite; }
+  .race .r-pb { animation: r-pb 10s infinite, r-pbc 10s infinite; }
+  .race .r-old { animation: r-old 10s infinite; }
+  .race .r-new { animation: r-new 10s infinite; }
+  .race .r-la { animation: r-la 10s infinite; }
+  .race .r-lb { animation: r-lb 10s infinite; }
+  .race .r-wb { animation: r-wb 10s infinite; }
+  .race .r-ra { animation: r-ra 10s infinite; }
+  .race .r-rb { animation: r-rb 10s infinite; }
+  .race .r-cycle { animation: r-cycle 10s infinite; }
+  @keyframes r-pa { 0% { transform: translate(0, 0); opacity: 1; } 12%, 24% { transform: translate(95px, 60px); } 34% { transform: translate(360px, 70px); opacity: 1; } 40%, 100% { transform: translate(360px, 70px); opacity: 0; } }
+  @keyframes r-pb { 0% { transform: translate(0, 0); opacity: 1; } 12%, 38% { transform: translate(88px, -62px); } 46%, 54% { transform: translate(100px, -70px); } 68% { transform: translate(0, 0); opacity: 1; } 74%, 100% { transform: translate(0, 0); opacity: 0; } }
+  @keyframes r-pbc { 0%, 12% { fill: #58a6ff; } 13%, 47% { fill: var(--status); } 52%, 100% { fill: #e5534b; } }
+  @keyframes r-old { 0%, 33% { opacity: 1; } 35%, 100% { opacity: 0; } }
+  @keyframes r-new { 0%, 33% { opacity: 0; } 35%, 100% { opacity: 1; } }
+  @keyframes r-la { 0%, 11% { opacity: 0; } 13%, 34% { opacity: 1; } 37%, 100% { opacity: 0; } }
+  @keyframes r-lb { 0%, 44% { opacity: 0; } 46%, 56% { opacity: 1; } 59%, 100% { opacity: 0; } }
+  @keyframes r-wb { 0%, 13% { opacity: 0; } 15%, 42% { opacity: 1; } 45%, 100% { opacity: 0; } }
+  @keyframes r-ra { 0%, 35% { opacity: 0; } 38%, 100% { opacity: 1; } }
+  @keyframes r-rb { 0%, 55% { opacity: 0; } 58%, 100% { opacity: 1; } }
+  @keyframes r-cycle { 0%, 90% { opacity: 1; } 97%, 100% { opacity: 0; } }
+  /* Moins d'animations demandées : on montre l'état final, figé */
+  @media (prefers-reduced-motion: reduce) {
+    .race * { animation-delay: -8s !important; animation-play-state: paused !important; }
+  }
   .code {
     margin: 18px 0 0; padding: 16px 18px; overflow-x: auto;
     background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
@@ -287,6 +341,26 @@
           <div>
             <h3>Deux mises à la même milliseconde</h3>
             <p>Deux acheteurs misent au même moment sur la même voiture. Les deux requêtes lisent le prix actuel avant que l'autre n'ait écrit, les deux passent la vérification, et on se retrouve avec <strong>deux mises « gagnantes »</strong>. Ce bug ne se voit jamais en test, seulement en vrai, au pire moment.</p><p>La solution : chaque mise passe dans une transaction qui <strong>verrouille la ligne de la voiture</strong> (<code>SELECT … FOR UPDATE</code>) et relit le prix à l'intérieur du verrou. Les mises concurrentes sur une même voiture s'exécutent les unes après les autres ; celles sur des voitures différentes ne se bloquent pas entre elles.</p>
+            <figure class="race">
+              <svg viewBox="0 0 680 250" role="img" aria-label="Animation : deux mises simultanées, le verrou les fait passer une par une">
+                <path class="wire" d="M160 55 L255 115"/><path class="wire" d="M160 195 L255 135"/><path class="wire" d="M425 125 L520 125"/>
+                <g class="box"><rect x="10" y="30" width="150" height="50" rx="7"/><text x="24" y="51">Acheteur A</text><text class="sub" x="24" y="68">mise 1 500 000</text></g>
+                <g class="box"><rect x="10" y="170" width="150" height="50" rx="7"/><text x="24" y="191">Acheteur B</text><text class="sub" x="24" y="208">mise 1 500 000</text></g>
+                <g class="box lockbox"><rect x="255" y="95" width="170" height="60" rx="7"/><text x="271" y="120">🔒 FOR UPDATE</text><text class="sub" x="271" y="139">verrou · voiture #12</text></g>
+                <g class="box"><rect x="520" y="95" width="150" height="60" rx="7"/><text x="534" y="120">PostgreSQL</text>
+                  <text class="sub r-old" x="534" y="139">prix : 1 450 000</text><text class="sub r-new" x="534" y="139">prix : 1 500 000 (A)</text></g>
+                <g class="r-cycle">
+                  <text class="r-tag r-la" x="268" y="86">verrou → A</text>
+                  <text class="r-tag r-lb" x="268" y="86">verrou → B</text>
+                  <text class="r-tag r-wb" x="150" y="158">B attend le verrou…</text>
+                  <text class="r-ok r-ra" x="172" y="40">✓ A : mise acceptée</text>
+                  <text class="r-ko r-rb" x="172" y="236">✗ B relit le prix : mise insuffisante</text>
+                  <circle class="r-pa" cx="160" cy="55" r="6.5"/>
+                  <circle class="r-pb" cx="160" cy="195" r="6.5"/>
+                </g>
+              </svg>
+              <figcaption>Les deux mises arrivent en même temps ; le verrou les fait passer l'une après l'autre, et B relit le prix à jour.</figcaption>
+            </figure>
             <pre class="code"><code>await prisma.$transaction(async (tx) =&gt; {
   // Verrou sur la voiture : les mises concurrentes passent une par une
   await tx.$queryRaw`SELECT 1 FROM voitures WHERE id = ${voitureId} FOR UPDATE`
@@ -421,6 +495,26 @@
           <div>
             <h3>Two bids in the same millisecond</h3>
             <p>Two buyers bid on the same car at the same moment. Both requests read the current price before the other has written, both pass the check, and you end up with <strong>two “winning” bids</strong>. This bug never shows up in testing, only in real use, at the worst possible time.</p><p>The fix: every bid runs in a transaction that <strong>locks the vehicle row</strong> (<code>SELECT … FOR UPDATE</code>) and re-reads the price inside the lock. Concurrent bids on the same car run one after another; bids on different cars don't block each other.</p>
+            <figure class="race">
+              <svg viewBox="0 0 680 250" role="img" aria-label="Animation: two simultaneous bids, the lock lets them through one at a time">
+                <path class="wire" d="M160 55 L255 115"/><path class="wire" d="M160 195 L255 135"/><path class="wire" d="M425 125 L520 125"/>
+                <g class="box"><rect x="10" y="30" width="150" height="50" rx="7"/><text x="24" y="51">Buyer A</text><text class="sub" x="24" y="68">bid 1,500,000</text></g>
+                <g class="box"><rect x="10" y="170" width="150" height="50" rx="7"/><text x="24" y="191">Buyer B</text><text class="sub" x="24" y="208">bid 1,500,000</text></g>
+                <g class="box lockbox"><rect x="255" y="95" width="170" height="60" rx="7"/><text x="271" y="120">🔒 FOR UPDATE</text><text class="sub" x="271" y="139">lock · car #12</text></g>
+                <g class="box"><rect x="520" y="95" width="150" height="60" rx="7"/><text x="534" y="120">PostgreSQL</text>
+                  <text class="sub r-old" x="534" y="139">price: 1,450,000</text><text class="sub r-new" x="534" y="139">price: 1,500,000 (A)</text></g>
+                <g class="r-cycle">
+                  <text class="r-tag r-la" x="268" y="86">lock → A</text>
+                  <text class="r-tag r-lb" x="268" y="86">lock → B</text>
+                  <text class="r-tag r-wb" x="150" y="158">B waits for the lock…</text>
+                  <text class="r-ok r-ra" x="172" y="40">✓ A: bid accepted</text>
+                  <text class="r-ko r-rb" x="172" y="236">✗ B re-reads the price: bid too low</text>
+                  <circle class="r-pa" cx="160" cy="55" r="6.5"/>
+                  <circle class="r-pb" cx="160" cy="195" r="6.5"/>
+                </g>
+              </svg>
+              <figcaption>Both bids arrive at the same time; the lock lets them through one after the other, and B re-reads the updated price.</figcaption>
+            </figure>
             <pre class="code"><code>await prisma.$transaction(async (tx) =&gt; {
   // Lock the vehicle row: concurrent bids go through one at a time
   await tx.$queryRaw`SELECT 1 FROM voitures WHERE id = ${voitureId} FOR UPDATE`
