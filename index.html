@@ -1013,6 +1013,9 @@
     .contact-links { grid-template-columns: 1fr; }
     .skills-grid { grid-template-columns: 1fr; }
     .term-body { font-size: 0.72rem; padding: 12px; }
+    .hero-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px; font-size: 0.74rem; }
+    .hero-facts li { max-width: none; }
+    .hero-facts b { font-size: 1.05rem; white-space: nowrap; }
     .fact-list li { grid-template-columns: 1fr; gap: 4px; }
   }
   @media (max-width: 420px) {
@@ -1460,7 +1463,7 @@
           <a href="#projects" class="btn btn-ghost" data-i18n="hero.projects">Voir mes projets</a>
         </div>
         <ul class="hero-facts">
-          <li data-i18n="hero.fact1"><b>16/20</b> projet de fin de licence (Douane)</li>
+          <li data-i18n="hero.fact1"><b>Très bien</b> mention, projet de fin de licence</li>
           <li data-i18n="hero.fact2"><b>2</b> phases de migration AWS déployées</li>
           <li data-i18n="hero.fact3"><b>1</b> commande client en cours</li>
         </ul>
@@ -1652,7 +1655,7 @@
     "term.label": "Introduction terminal",
     "hero.cta": "Let's discuss your project →",
     "hero.projects": "See my projects",
-    "hero.fact1": "<b>16/20</b> bachelor's final project (Douane)",
+    "hero.fact1": "<b>Highest</b> honours, bachelor's final project",
     "hero.fact2": "<b>2</b> AWS migration phases deployed",
     "hero.fact3": "<b>1</b> client project in progress",
 
@@ -1851,7 +1854,7 @@
         { fr: "Fin d'enchère prolongée de 3 min après une mise de dernière minute", en: "Auction end extended by 3 min after a last-minute bid" },
         { fr: "Revente automatique si le gagnant ne paie pas sous 48 h", en: "Automatic resale if the winner doesn't pay within 48 h" },
       ],
-      extra: [[{ fr: "Statut", en: "Status" }, { fr: "Démo sur Render · soutenu 16/20", en: "Demo on Render · graded 16/20" }]],
+      extra: [[{ fr: "Statut", en: "Status" }, { fr: "Démo sur Render · mention Très bien", en: "Demo on Render · highest honours" }]],
       ci: ["passed", { fr: "✓ démo déployée", en: "✓ demo deployed" }],
       images: [
         { src: "assets/projects/douane-encheres/01-dashboard-igf.png", alt: { fr: "Tableau de bord agent IGF de Douane Enchères SN, avec adjudications, cautions séquestrées et conformité des paiements", en: "IGF officer dashboard on Douane Enchères SN, with awarded lots, escrowed deposits and payment compliance" } },
