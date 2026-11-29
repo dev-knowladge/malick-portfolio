@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Malick Ba — Développeur Full-Stack · Web, Mobile &amp; Cloud AWS</title>
-<meta name="description" content="Développeur full-stack basé au Sénégal : plateformes web, apps mobiles et backends temps réel, mis en production sur Linux et AWS. Missions 100 % à distance." />
+<meta name="description" content="De Thiès au cloud : je conçois vos applications web et mobiles, puis je les mets en production sur Linux et AWS. Disponible pour des missions à distance." />
 <meta name="author" content="Malick Ba" />
 <meta name="theme-color" content="#0d1117" />
 <link rel="canonical" href="https://malick-portfolio.vercel.app/" />
@@ -18,15 +18,15 @@
 <meta property="og:locale" content="fr_FR" />
 <meta property="og:locale:alternate" content="en_US" />
 <meta property="og:url" content="https://malick-portfolio.vercel.app/" />
-<meta property="og:title" content="Malick Ba — Full-Stack · Web, Mobile &amp; Cloud AWS" />
-<meta property="og:description" content="Développeur full-stack basé au Sénégal : plateformes web, apps mobiles et backends temps réel, mis en production sur Linux et AWS. Missions 100 % à distance." />
+<meta property="og:title" content="Malick Ba — Développeur Full-Stack &amp; Cloud AWS" />
+<meta property="og:description" content="De Thiès au cloud : je conçois vos applications web et mobiles, puis je les mets en production sur Linux et AWS. Disponible pour des missions à distance." />
 <meta property="og:image" content="https://malick-portfolio.vercel.app/assets/og/og-home.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="Terminal : whoami → Malick Ba, développeur Full-Stack, Web, Mobile et Cloud AWS" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Malick Ba — Full-Stack · Web, Mobile &amp; Cloud AWS" />
-<meta name="twitter:description" content="Développeur full-stack basé au Sénégal : plateformes web, apps mobiles et backends temps réel, mis en production sur Linux et AWS. Missions 100 % à distance." />
+<meta name="twitter:title" content="Malick Ba — Développeur Full-Stack &amp; Cloud AWS" />
+<meta name="twitter:description" content="De Thiès au cloud : je conçois vos applications web et mobiles, puis je les mets en production sur Linux et AWS. Disponible pour des missions à distance." />
 <meta name="twitter:image" content="https://malick-portfolio.vercel.app/assets/og/og-home.jpg" />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Malick Ba","jobTitle":"Développeur Full-Stack · Web, Mobile & Cloud AWS","url":"https://malick-portfolio.vercel.app/","image":"https://malick-portfolio.vercel.app/assets/malick-portrait.jpg","address":{"@type":"PostalAddress","addressLocality":"Thiès","addressCountry":"SN"},"sameAs":["https://github.com/Dev-knowladge","https://www.linkedin.com/in/malick-b%C3%A2-b798bb411/"],"knowsAbout":["Next.js","Laravel","Flutter","Node.js","Socket.io","AWS","Linux"]}
@@ -1870,6 +1870,7 @@
     "chat.disclaimer": "AI-generated answers, based solely on Malick's profile.",
     "chat.greet": "Hi! Ask me anything about Malick's profile, projects or skills.",
     "chat.limit": "You've reached the limit of this demo. To go further, email me directly: malick1.ba@uadb.edu.sn",
+    "chat.busy": "Lots of questions at once: try again in a few minutes, or email me directly: malick1.ba@uadb.edu.sn",
     "chat.error": "Sorry, something went wrong. Please try again in a moment.",
     "chat.offline": "Unable to connect right now.",
   };
@@ -2948,7 +2949,9 @@
       });
       const data = await r.json().catch(() => ({}));
       typingEl.remove();
-      if (!r.ok || !data.reply) {
+      if (r.status === 429) {
+        addMessage("assistant", I18N.t("chat.busy", "Beaucoup de questions d'un coup : réessaie dans quelques minutes, ou écris-moi directement : malick1.ba@uadb.edu.sn"));
+      } else if (!r.ok || !data.reply) {
         addMessage("assistant", I18N.t("chat.error", "Désolé, une erreur est survenue. Réessaie dans un instant."));
       } else {
         addMessage("assistant", data.reply);

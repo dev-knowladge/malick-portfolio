@@ -10,6 +10,49 @@ const MAX_TOKENS = 500;
 const MAX_HISTORY_TURNS = 8;
 const MAX_MESSAGE_LENGTH = 500;
 
+// ── Protection contre les abus (la clé API est payante) ──────────────
+// 1) Seules les pages du portfolio peuvent appeler l'assistant (en-tête Origin).
+// 2) Limite par adresse IP et limite globale. Elles sont gardées en mémoire :
+//    chaque instance Vercel a son propre compteur, c'est donc un frein et pas
+//    un mur. Le vrai plafond se règle dans la console Anthropic
+//    (Settings → Limits → plafond de dépense mensuel).
+const ORIGINES_AUTORISEES = [
+  /^https:\/\/malick-portfolio(-[a-z0-9-]+)?\.vercel\.app$/, // production + préversions
+  /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/,               // tests en local
+];
+const LIMITE_IP = 12;              // messages par adresse IP…
+const FENETRE_IP_MS = 10 * 60e3;   // …sur 10 minutes
+const LIMITE_GLOBALE = 150;        // messages par heure pour toute l'instance
+const compteursIp = new Map();     // ip → [horodatages]
+let horodatagesGlobaux = [];
+
+function origineAutorisee(req) {
+  const origin = req.headers.origin || "";
+  return ORIGINES_AUTORISEES.some((re) => re.test(origin));
+}
+
+function adresseIp(req) {
+  const fwd = String(req.headers["x-forwarded-for"] || "");
+  return fwd.split(",")[0].trim() || (req.socket && req.socket.remoteAddress) || "inconnue";
+}
+
+// Renvoie le nombre de secondes à attendre, ou 0 si la requête peut passer
+function attenteAvantRequete(ip) {
+  const maintenant = Date.now();
+  horodatagesGlobaux = horodatagesGlobaux.filter((t) => maintenant - t < 3600e3);
+  const liste = (compteursIp.get(ip) || []).filter((t) => maintenant - t < FENETRE_IP_MS);
+  if (horodatagesGlobaux.length >= LIMITE_GLOBALE) return Math.ceil((3600e3 - (maintenant - horodatagesGlobaux[0])) / 1000);
+  if (liste.length >= LIMITE_IP) return Math.ceil((FENETRE_IP_MS - (maintenant - liste[0])) / 1000);
+  liste.push(maintenant);
+  compteursIp.set(ip, liste);
+  horodatagesGlobaux.push(maintenant);
+  // Ménage : on oublie les adresses inactives pour ne pas grossir la mémoire
+  if (compteursIp.size > 5000) {
+    for (const [k, v] of compteursIp) if (!v.some((t) => maintenant - t < FENETRE_IP_MS)) compteursIp.delete(k);
+  }
+  return 0;
+}
+
 const SYSTEM_PROMPT = `Tu es l'assistant virtuel du portfolio de Malick Ba, développeur full-stack (web, mobile et cloud AWS) basé à Thiès, Sénégal.
 
 PROFIL
@@ -59,6 +102,18 @@ RÈGLES STRICTES
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
     res.status(405).json({ error: "Méthode non autorisée" });
+    return;
+  }
+
+  if (!origineAutorisee(req)) {
+    res.status(403).json({ error: "Origine non autorisée" });
+    return;
+  }
+
+  const attente = attenteAvantRequete(adresseIp(req));
+  if (attente > 0) {
+    res.setHeader("Retry-After", String(attente));
+    res.status(429).json({ error: "Trop de messages, réessaie dans quelques minutes." });
     return;
   }
 
