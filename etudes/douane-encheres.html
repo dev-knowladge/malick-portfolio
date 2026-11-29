@@ -7,72 +7,43 @@
 <meta name="description" content="Étude de cas : plateforme d'enchères en ligne en temps réel pour les véhicules saisis par la Douane sénégalaise." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
+  /* Même thème « terminal » que la page d'accueil (sombre par défaut, clair si choisi là-bas) */
   :root {
-    --paper: #f2f3ef;
-    --surface: #ffffff;
-    --surface-2: #e8eae3;
-    --border: #d7dad0;
-    --ink: #16211d;
-    --ink-dim: #4c564e;
-    --ink-faint: #7c887e;
-    --accent: #2f6d5e;
-    --accent-ink: #ffffff;
-    --status: #a86a1b;
-    --status-bg: #f4e6d2;
-    --shadow: 0 20px 50px rgba(22, 33, 29, 0.1);
-    --radius: 3px;
+    color-scheme: dark;
+    --paper: #0d1117;
+    --surface: #161b22;
+    --surface-2: #1c232c;
+    --border: #30363d;
+    --ink: #e6edf3;
+    --ink-dim: #9da7b3;
+    --ink-faint: #6e7681;
+    --accent: #3fb950;
+    --accent-ink: #0d1117;
+    --status: #d29922;
+    --status-bg: #2d2210;
+    --shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    --radius: 6px;
 
-    --font-display: "Fraunces", "Iowan Old Style", ui-serif, Georgia, serif;
-    --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
-    --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Consolas, monospace;
+    --font-display: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
+    --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
   }
-
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --paper: #111613;
-      --surface: #171d19;
-      --surface-2: #1e2521;
-      --border: #2b332e;
-      --ink: #edefea;
-      --ink-dim: #a9b2a9;
-      --ink-faint: #6d766f;
-      --accent: #63c2a3;
-      --accent-ink: #0d1512;
-      --status: #e3b169;
-      --status-bg: #362a17;
-      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-    }
-  }
-
   :root[data-theme="light"] {
-    --paper: #f2f3ef;
+    color-scheme: light;
+    --paper: #f6f8fa;
     --surface: #ffffff;
-    --surface-2: #e8eae3;
-    --border: #d7dad0;
-    --ink: #16211d;
-    --ink-dim: #4c564e;
-    --ink-faint: #7c887e;
-    --accent: #2f6d5e;
+    --surface-2: #eef1f4;
+    --border: #d0d7de;
+    --ink: #1f2328;
+    --ink-dim: #57606a;
+    --ink-faint: #8c959f;
+    --accent: #1a7f37;
     --accent-ink: #ffffff;
-    --status: #a86a1b;
-    --status-bg: #f4e6d2;
-    --shadow: 0 20px 50px rgba(22, 33, 29, 0.1);
-  }
-  :root[data-theme="dark"] {
-    --paper: #111613;
-    --surface: #171d19;
-    --surface-2: #1e2521;
-    --border: #2b332e;
-    --ink: #edefea;
-    --ink-dim: #a9b2a9;
-    --ink-faint: #6d766f;
-    --accent: #63c2a3;
-    --accent-ink: #0d1512;
-    --status: #e3b169;
-    --status-bg: #362a17;
-    --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    --status: #9a6700;
+    --status-bg: #fff8c5;
+    --shadow: 0 20px 50px rgba(31, 35, 40, 0.12);
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -88,7 +59,7 @@
   }
   a { color: inherit; }
   img { max-width: 100%; height: auto; display: block; }
-  h1, h2, h3 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; margin: 0; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 700; text-wrap: balance; margin: 0; letter-spacing: -0.02em; }
   p { margin: 0; }
   code { font-family: var(--font-mono); font-size: 0.86em; background: var(--surface-2); padding: 1px 5px; border-radius: 3px; }
   a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
@@ -200,7 +171,7 @@
   /* ---- Appel à l'action ---- */
   .cta {
     margin: 64px 0 0; padding: 40px 36px; border-radius: 8px;
-    background: var(--ink); color: var(--paper);
+    background: var(--surface); color: var(--ink); border: 1px solid var(--border);
     display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
   }
   .cta h2 { font-size: clamp(1.25rem, 2.6vw, 1.6rem); max-width: 480px; }
@@ -232,6 +203,9 @@
   }
 
 </style>
+<script>
+  try { if (localStorage.getItem("portfolio-theme") === "light") document.documentElement.dataset.theme = "light"; } catch (e) { /* ignoré */ }
+</script>
 </head>
 <body>
 <nav class="nav">
