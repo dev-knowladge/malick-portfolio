@@ -575,6 +575,7 @@
     padding-bottom: 1px;
   }
   .case-link:hover { color: var(--ink); }
+  .case-links { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 
   /* Carte phare : média d'un côté, texte de l'autre (côtés alternés) */
   .project-card.featured { flex-direction: row; }
@@ -665,8 +666,7 @@
   }
   .project-thumbs {
     display: flex;
-    flex-wrap: wrap; /* au-delà de 6-7 aperçus, passage à la ligne au lieu d'élargir la carte */
-    gap: 6px;
+    gap: 6px; /* une seule ligne : au plus 6 aperçus affichés, la galerie montre le reste */
     padding-bottom: 1px;
   }
   .project-thumb {
@@ -1875,7 +1875,7 @@
     "projects.thumb": "View image {i} of {n}",
     "projects.gallery": "Open the gallery",
     "projects.case": "Read the case study",
-    "projects.arch": "See the animated architecture",
+    "projects.arch": "Animated architecture",
 
     "skills.title": "My toolbox",
 
@@ -2056,18 +2056,18 @@
       },
       stack: ["AWS EC2", "RDS", "S3", "VPC · NAT", "IAM · MFA", "Bash"],
       team: ["Pape", "Pagaye", "Alpha", "Saidou"],
-      extra: [[{ fr: "Statut", en: "Status" }, { fr: "Terminé : 3 phases et site hybride, tests de panne et de charge réussis", en: "Done: 3 phases and hybrid site, failure and load tests passed" }]],
+      extra: [[{ fr: "Statut", en: "Status" }, { fr: "Terminé · tests de panne et de charge réussis", en: "Done · failure and load tests passed" }]],
       ci: ["passed", { fr: "✓ phase 3 passed", en: "✓ phase 3 passed" }],
       images: [
         { src: "assets/projects/scolarite-aws/07-architecture-phase3.png", alt: { fr: "Architecture de la phase 3 : ALB public, groupe Auto Scaling de 2 à 4 VM sur 2 zones, RDS isolée, S3 et Secrets Manager", en: "Phase 3 architecture: public ALB, Auto Scaling group of 2 to 4 VMs across 2 zones, isolated RDS, S3 and Secrets Manager" } },
+        { src: "assets/projects/scolarite-aws/08-test-perte-de-zone.png", alt: { fr: "Test d'Alpha (membre 5) : perte d'une zone entière, 361 requêtes, disponibilité 98,89 %, coupure max 3,6 s", en: "Alpha's test (member 5): a whole zone lost, 361 requests, 98.89% availability, longest outage 3.6 s" } },
+        { src: "assets/projects/scolarite-aws/09-elasticite-tableau-de-bord.png", alt: { fr: "Test d'Alpha (membre 5) : tableau de bord CloudWatch, l'ASG passe de 2 à 3 VM sous la charge puis revient à 2", en: "Alpha's test (member 5): CloudWatch dashboard, the ASG scales from 2 to 3 VMs under load, then back to 2" } },
         { src: "assets/projects/scolarite-aws/02-architecture-phase2.png", alt: { fr: "Architecture de la phase 2 : EC2 privée, NAT, point de terminaison S3, RDS isolée en TLS, Secrets Manager et IAM au moindre privilège", en: "Phase 2 architecture: private EC2, NAT, S3 endpoint, isolated RDS over TLS, Secrets Manager and least-privilege IAM" } },
         { src: "assets/projects/scolarite-aws/01-pipeline-migration.png", alt: { fr: "Pipeline de la migration : VM locale, Rehost, Replatform, haute disponibilité et hybride, toutes validées", en: "Migration pipeline: local VM, Rehost, Replatform, high availability and hybrid, all passed" } },
         { src: "assets/projects/scolarite-aws/03-deploiement-phase1.png", alt: { fr: "Fin du script de déploiement de la phase 1 sur l'EC2 : données fictives, service systemd, /health OK", en: "End of the phase 1 deployment script on EC2: seed data, systemd service, /health OK" } },
         { src: "assets/projects/scolarite-aws/04-deploiement-phase2.png", alt: { fr: "Déploiement de la phase 2 par Session Manager : certificat RDS, secret lu par le rôle de l'instance, connexion TLS vers RDS", en: "Phase 2 deployment through Session Manager: RDS certificate, secret read by the instance role, TLS connection to RDS" } },
         { src: "assets/projects/scolarite-aws/05-demo-preuve.png", alt: { fr: "Démonstration : un étudiant fictif s'inscrit et dépose une pièce, retrouvée avec la même clé dans S3 et dans RDS (ID du compte masqué)", en: "Demo: a fake student signs up and uploads a document, found under the same key in S3 and RDS (account ID hidden)" } },
         { src: "assets/projects/scolarite-aws/06-iam-refus-sans-mfa.png", alt: { fr: "Console EC2 sans MFA : accès refusé partout, la politique MFA obligatoire fonctionne", en: "EC2 console without MFA: access denied everywhere, the mandatory MFA policy works" } },
-        { src: "assets/projects/scolarite-aws/08-test-perte-de-zone.png", alt: { fr: "Test d'Alpha (membre 5) : perte d'une zone entière, 361 requêtes, disponibilité 98,89 %, coupure max 3,6 s", en: "Alpha's test (member 5): a whole zone lost, 361 requests, 98.89% availability, longest outage 3.6 s" } },
-        { src: "assets/projects/scolarite-aws/09-elasticite-tableau-de-bord.png", alt: { fr: "Test d'Alpha (membre 5) : tableau de bord CloudWatch, l'ASG passe de 2 à 3 VM sous la charge puis revient à 2", en: "Alpha's test (member 5): CloudWatch dashboard, the ASG scales from 2 to 3 VMs under load, then back to 2" } },
       ],
     },
     {
@@ -2181,7 +2181,7 @@
       const cover = imgs[0];
       const thumbs = imgs.length > 1
         ? `<div class="project-thumbs" role="group" aria-label="${esc(t("projects.thumbs", "Aperçus supplémentaires"))} — ${esc(p.title)}">
-            ${imgs.map((im, ii) => `
+            ${imgs.slice(0, 6).map((im, ii) => `
               <button type="button" class="project-thumb${ii === 0 ? " active" : ""}" data-project="${pi}" data-index="${ii}" aria-label="${esc(t("projects.thumb", "Voir l'image {i} sur {n}", { i: ii + 1, n: imgs.length }))} — ${esc(p.title)}">
                 <img src="${esc(im.src)}" alt="" loading="lazy" width="120" height="63" />
               </button>
@@ -2219,8 +2219,10 @@
           ${p.highlights ? `<ul class="highlights">${p.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
           <p class="role"><b>${esc(t("projects.role", "Mon rôle"))}</b>${esc(p.role)}</p>
           <div class="stack-row">${p.stack.map((s) => `<span class="chip">${esc(s)}</span>`).join("")}</div>
-          ${p.caseStudy ? `<a class="case-link" href="${esc(p.caseStudy)}">${esc(t("projects.case", "Lire l'étude de cas"))} <span aria-hidden="true">→</span></a>` : ""}
-          ${p.anchor ? `<a class="case-link" href="${esc(p.anchor)}">${esc(t("projects.arch", "Voir l'architecture animée"))} <span aria-hidden="true">↓</span></a>` : ""}
+          ${p.caseStudy || p.anchor ? `<div class="case-links">
+            ${p.caseStudy ? `<a class="case-link" href="${esc(p.caseStudy)}">${esc(t("projects.case", "Lire l'étude de cas"))} <span aria-hidden="true">→</span></a>` : ""}
+            ${p.anchor ? `<a class="case-link" href="${esc(p.anchor)}">${esc(t("projects.arch", "Architecture animée"))} <span aria-hidden="true">↓</span></a>` : ""}
+          </div>` : ""}
           ${p.team.length || p.extra.length ? `<div class="card-meta">
             ${p.team.length ? `<span>${esc(t("projects.with", "avec"))} ${esc(p.team.join(", "))}</span>` : ""}
             ${p.extra.map(([k, v]) => `<span class="extra">${esc(k)}${colon}${esc(v)}</span>`).join("")}
