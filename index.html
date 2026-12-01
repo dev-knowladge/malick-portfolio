@@ -1579,7 +1579,7 @@
         </div>
         <ul class="hero-facts">
           <li data-i18n="hero.fact1"><b>Très bien</b> mention, projet de fin de licence</li>
-          <li data-i18n="hero.fact2"><b>2</b> phases de migration AWS déployées</li>
+          <li data-i18n="hero.fact2"><b>3</b> phases de migration AWS livrées en équipe</li>
           <li data-i18n="hero.fact3"><b>1</b> commande client en cours</li>
         </ul>
       </div>
@@ -1804,7 +1804,7 @@
     "hero.cta": "Let's discuss your project →",
     "hero.projects": "See my projects",
     "hero.fact1": "<b>Highest</b> honours, bachelor's final project",
-    "hero.fact2": "<b>2</b> AWS migration phases deployed",
+    "hero.fact2": "<b>3</b> AWS migration phases delivered as a team",
     "hero.fact3": "<b>1</b> client project in progress",
 
     "about.title": "Understand before building",
@@ -2034,6 +2034,7 @@
         { fr: "0 port SSH ouvert : administration par Session Manager", en: "0 SSH ports open: managed through Session Manager" },
         { fr: "0 mot de passe sur le disque : identifiants dans Secrets Manager", en: "0 passwords on disk: credentials in Secrets Manager" },
         { fr: "Base RDS isolée d'Internet, connexion chiffrée en TLS", en: "RDS database isolated from the Internet, TLS-encrypted connection" },
+        { fr: "Site resté disponible pendant la perte d'une zone (98,89 %)", en: "Site stayed up while a whole zone was lost (98.89%)" },
       ],
       role: {
         fr: "Membre 1 : l'application, son déploiement sur EC2 (script en 13 étapes) et son passage à RDS, Secrets Manager et S3.",
@@ -2041,15 +2042,18 @@
       },
       stack: ["AWS EC2", "RDS", "S3", "VPC · NAT", "IAM · MFA", "Bash"],
       team: ["Pape", "Pagaye", "Alpha", "Saidou"],
-      extra: [[{ fr: "Statut", en: "Status" }, { fr: "Phases 1 et 2 déployées, 3 et 4 en cours", en: "Phases 1–2 deployed, 3–4 in progress" }]],
-      ci: ["passed", { fr: "✓ phase 2 passed", en: "✓ phase 2 passed" }],
+      extra: [[{ fr: "Statut", en: "Status" }, { fr: "Terminé : 3 phases et site hybride, tests de panne et de charge réussis", en: "Done: 3 phases and hybrid site, failure and load tests passed" }]],
+      ci: ["passed", { fr: "✓ phase 3 passed", en: "✓ phase 3 passed" }],
       images: [
         { src: "assets/projects/scolarite-aws/02-architecture-phase2.png", alt: { fr: "Architecture de la phase 2 : EC2 privée, NAT, point de terminaison S3, RDS isolée en TLS, Secrets Manager et IAM au moindre privilège", en: "Phase 2 architecture: private EC2, NAT, S3 endpoint, isolated RDS over TLS, Secrets Manager and least-privilege IAM" } },
-        { src: "assets/projects/scolarite-aws/01-pipeline-migration.png", alt: { fr: "Pipeline de la migration : VM locale, Rehost, Replatform validés ; haute disponibilité et hybride en cours", en: "Migration pipeline: local VM, Rehost and Replatform passed; high availability and hybrid in progress" } },
+        { src: "assets/projects/scolarite-aws/07-architecture-phase3.png", alt: { fr: "Architecture de la phase 3 : ALB public, groupe Auto Scaling de 2 à 4 VM sur 2 zones, RDS isolée, S3 et Secrets Manager", en: "Phase 3 architecture: public ALB, Auto Scaling group of 2 to 4 VMs across 2 zones, isolated RDS, S3 and Secrets Manager" } },
+        { src: "assets/projects/scolarite-aws/01-pipeline-migration.png", alt: { fr: "Pipeline de la migration : VM locale, Rehost, Replatform, haute disponibilité et hybride, toutes validées", en: "Migration pipeline: local VM, Rehost, Replatform, high availability and hybrid, all passed" } },
         { src: "assets/projects/scolarite-aws/03-deploiement-phase1.png", alt: { fr: "Fin du script de déploiement de la phase 1 sur l'EC2 : données fictives, service systemd, /health OK", en: "End of the phase 1 deployment script on EC2: seed data, systemd service, /health OK" } },
         { src: "assets/projects/scolarite-aws/04-deploiement-phase2.png", alt: { fr: "Déploiement de la phase 2 par Session Manager : certificat RDS, secret lu par le rôle de l'instance, connexion TLS vers RDS", en: "Phase 2 deployment through Session Manager: RDS certificate, secret read by the instance role, TLS connection to RDS" } },
         { src: "assets/projects/scolarite-aws/05-demo-preuve.png", alt: { fr: "Démonstration : un étudiant fictif s'inscrit et dépose une pièce, retrouvée avec la même clé dans S3 et dans RDS (ID du compte masqué)", en: "Demo: a fake student signs up and uploads a document, found under the same key in S3 and RDS (account ID hidden)" } },
         { src: "assets/projects/scolarite-aws/06-iam-refus-sans-mfa.png", alt: { fr: "Console EC2 sans MFA : accès refusé partout, la politique MFA obligatoire fonctionne", en: "EC2 console without MFA: access denied everywhere, the mandatory MFA policy works" } },
+        { src: "assets/projects/scolarite-aws/08-test-perte-de-zone.png", alt: { fr: "Test d'Alpha (membre 5) : perte d'une zone entière, 361 requêtes, disponibilité 98,89 %, coupure max 3,6 s", en: "Alpha's test (member 5): a whole zone lost, 361 requests, 98.89% availability, longest outage 3.6 s" } },
+        { src: "assets/projects/scolarite-aws/09-elasticite-tableau-de-bord.png", alt: { fr: "Test d'Alpha (membre 5) : tableau de bord CloudWatch, l'ASG passe de 2 à 3 VM sous la charge puis revient à 2", en: "Alpha's test (member 5): CloudWatch dashboard, the ASG scales from 2 to 3 VMs under load, then back to 2" } },
       ],
     },
     {
@@ -2471,9 +2475,9 @@
       li: [{ fr: "1 EC2 privée", en: "1 private EC2" }, "NAT + VPC endpoint S3", { fr: "Session Manager, sans SSH", en: "Session Manager, no SSH" }, { fr: "déploiement par archive S3", en: "deployed from an S3 archive" }], who: "M1 · M3" },
     { n: "stage 2", h: "Replatform", sub: { fr: "services gérés", en: "managed services" }, st: "passed",
       li: ["RDS MySQL (TLS)", "Secrets Manager", "S3 · SSE · Glacier", { fr: "démo n°1 validée", en: "demo #1 validated" }], who: "M1 · M4" },
-    { n: "stage 3", h: { fr: "Haute dispo", en: "High availability" }, sub: "scale out", st: "running",
-      li: ["AMI + launch template", "ASG 2 → 4 VM · 2 AZ", "ALB + /health", { fr: "CloudWatch · 3 alarmes", en: "CloudWatch · 3 alarms" }], who: "M5" },
-    { n: "stage 4", h: { fr: "Hybride", en: "Hybrid" }, sub: "local ⇄ cloud", st: "running",
+    { n: "stage 3", h: { fr: "Haute dispo", en: "High availability" }, sub: "scale out", st: "passed",
+      li: ["AMI + launch template", "ALB + ASG · 2 AZ", { fr: "perte de zone : 98,89 %", en: "zone loss: 98.89%" }, { fr: "charge : 2 → 3 → 2 VM", en: "load: 2 → 3 → 2 VMs" }], who: "M5" },
+    { n: "stage 4", h: { fr: "Hybride", en: "Hybrid" }, sub: "local ⇄ cloud", st: "passed",
       li: ["s3 sync / 15 min", "IAM Roles Anywhere", { fr: "mode dégradé", en: "degraded mode" }, { fr: "releases/ partagé", en: "shared releases/" }], who: "M2" },
   ];
   const pipeEl = document.getElementById("pipeline");
