@@ -582,7 +582,7 @@
   .featured .card-media { flex: 0 0 58%; border-bottom: 0; border-right: 1px solid var(--border); }
   .featured:nth-child(even) .card-media { border-right: 0; border-left: 1px solid var(--border); }
   .featured.portrait .card-media { flex-basis: 40%; }
-  .featured .card-body { padding: 30px 32px; justify-content: center; }
+  .featured .card-body { padding: 30px 32px; justify-content: center; min-width: 0; }
   .featured .card-meta { margin-top: 6px; }
   .featured h3 { font-size: clamp(1.35rem, 2.2vw, 1.7rem); }
   .featured .desc { font-size: 1rem; }
@@ -665,8 +665,8 @@
   }
   .project-thumbs {
     display: flex;
+    flex-wrap: wrap; /* au-delà de 6-7 aperçus, passage à la ligne au lieu d'élargir la carte */
     gap: 6px;
-    overflow-x: auto;
     padding-bottom: 1px;
   }
   .project-thumb {
@@ -2045,8 +2045,8 @@
       extra: [[{ fr: "Statut", en: "Status" }, { fr: "Terminé : 3 phases et site hybride, tests de panne et de charge réussis", en: "Done: 3 phases and hybrid site, failure and load tests passed" }]],
       ci: ["passed", { fr: "✓ phase 3 passed", en: "✓ phase 3 passed" }],
       images: [
-        { src: "assets/projects/scolarite-aws/02-architecture-phase2.png", alt: { fr: "Architecture de la phase 2 : EC2 privée, NAT, point de terminaison S3, RDS isolée en TLS, Secrets Manager et IAM au moindre privilège", en: "Phase 2 architecture: private EC2, NAT, S3 endpoint, isolated RDS over TLS, Secrets Manager and least-privilege IAM" } },
         { src: "assets/projects/scolarite-aws/07-architecture-phase3.png", alt: { fr: "Architecture de la phase 3 : ALB public, groupe Auto Scaling de 2 à 4 VM sur 2 zones, RDS isolée, S3 et Secrets Manager", en: "Phase 3 architecture: public ALB, Auto Scaling group of 2 to 4 VMs across 2 zones, isolated RDS, S3 and Secrets Manager" } },
+        { src: "assets/projects/scolarite-aws/02-architecture-phase2.png", alt: { fr: "Architecture de la phase 2 : EC2 privée, NAT, point de terminaison S3, RDS isolée en TLS, Secrets Manager et IAM au moindre privilège", en: "Phase 2 architecture: private EC2, NAT, S3 endpoint, isolated RDS over TLS, Secrets Manager and least-privilege IAM" } },
         { src: "assets/projects/scolarite-aws/01-pipeline-migration.png", alt: { fr: "Pipeline de la migration : VM locale, Rehost, Replatform, haute disponibilité et hybride, toutes validées", en: "Migration pipeline: local VM, Rehost, Replatform, high availability and hybrid, all passed" } },
         { src: "assets/projects/scolarite-aws/03-deploiement-phase1.png", alt: { fr: "Fin du script de déploiement de la phase 1 sur l'EC2 : données fictives, service systemd, /health OK", en: "End of the phase 1 deployment script on EC2: seed data, systemd service, /health OK" } },
         { src: "assets/projects/scolarite-aws/04-deploiement-phase2.png", alt: { fr: "Déploiement de la phase 2 par Session Manager : certificat RDS, secret lu par le rôle de l'instance, connexion TLS vers RDS", en: "Phase 2 deployment through Session Manager: RDS certificate, secret read by the instance role, TLS connection to RDS" } },
@@ -2407,7 +2407,7 @@
       { cmd: "ls ~/projets" },
       { out: '<span class="t-key">douane-encheres/  ndaanaan-institut/  scolarite-aws/</span>\n<span class="t-key">natt-bi/  buntu-liggeey/  nour/</span>' },
       { cmd: "curl -s localhost:3000/health", c: "  # EC2 privée, via Session Manager" },
-      { out: '{<span class="t-key">"status"</span>:<span class="t-str">"OK"</span>,<span class="t-key">"db"</span>:<span class="t-str">"accessible"</span>,<span class="t-key">"version"</span>:<span class="t-str">"1.2.0"</span>}' },
+      { out: '{<span class="t-key">"status"</span>:<span class="t-str">"OK"</span>,<span class="t-key">"db"</span>:<span class="t-str">"reachable"</span>,<span class="t-key">"version"</span>:<span class="t-str">"1.2.1"</span>}' },
       { cmd: "systemctl status freelance" },
       { out: '<span class="t-ok">●</span> freelance.service — <span class="t-ok">active (running)</span> · 100 % à distance · GMT' },
     ],
@@ -2417,7 +2417,7 @@
       { cmd: "ls ~/projects" },
       { out: '<span class="t-key">douane-encheres/  ndaanaan-institut/  scolarite-aws/</span>\n<span class="t-key">natt-bi/  buntu-liggeey/  nour/</span>' },
       { cmd: "curl -s localhost:3000/health", c: "  # private EC2, via Session Manager" },
-      { out: '{<span class="t-key">"status"</span>:<span class="t-str">"OK"</span>,<span class="t-key">"db"</span>:<span class="t-str">"accessible"</span>,<span class="t-key">"version"</span>:<span class="t-str">"1.2.0"</span>}' },
+      { out: '{<span class="t-key">"status"</span>:<span class="t-str">"OK"</span>,<span class="t-key">"db"</span>:<span class="t-str">"reachable"</span>,<span class="t-key">"version"</span>:<span class="t-str">"1.2.1"</span>}' },
       { cmd: "systemctl status freelance" },
       { out: '<span class="t-ok">●</span> freelance.service — <span class="t-ok">active (running)</span> · 100% remote · GMT' },
     ],
