@@ -1014,7 +1014,13 @@
     .featured .project-video { height: 420px; }
     .featured .card-body { padding: 20px 24px 24px; }
     .service-grid { grid-template-columns: 1fr; }
-    .process-steps { grid-template-columns: 1fr 1fr; }
+    /* Petit écran : la frise devient verticale (ligne à gauche) pour que les points ne chevauchent plus le texte */
+    .process-steps { grid-template-columns: 1fr; }
+    .process-steps::before, .process-steps::after { left: 5px; width: 2px; height: 100%; }
+    .process-steps::after { height: 0; transition: height 1.6s cubic-bezier(0.4, 0, 0.2, 1) 0.2s; }
+    .process.in-view .process-steps::after { width: 2px; height: 100%; }
+    .process-steps li { padding: 0 0 20px 30px; }
+    .process-steps li::before { top: 4px; left: 0; }
     .hero-grid { flex-direction: column-reverse; gap: 36px; }
     .hero-photo { width: 168px; align-self: flex-start; }
   }
@@ -1024,7 +1030,6 @@
     .hero { padding: 64px 0 56px; }
     .section { padding: 56px 0; }
     .project-grid { grid-template-columns: 1fr; }
-    .process-steps { grid-template-columns: 1fr; }
     .contact-links { grid-template-columns: 1fr; }
     .skills-grid { grid-template-columns: 1fr; }
     .term-body { font-size: 0.72rem; padding: 12px; }
@@ -1239,7 +1244,11 @@
     .stage:not(:last-child)::after { display: none; }
     .cloud-side { grid-template-columns: 1fr; }
   }
-  @media (max-width: 520px) { .pipeline { grid-template-columns: 1fr; } }
+  /* Téléphone : pipeline compact sur 2 colonnes (titre + statut), le détail est dans l'étude de cas */
+  @media (max-width: 520px) {
+    .pipeline { grid-template-columns: 1fr 1fr; gap: 14px; }
+    .stage ul, .stage-who { display: none; }
+  }
 
   /* ============================================================
      ROUTE THIÈS → STOCKHOLM (fond « cosmos », mesure réelle)
@@ -1736,7 +1745,10 @@
             <div class="metric"><b>13</b><span data-i18n="cloud.m3">étapes de déploiement scriptées</span></div>
             <div class="metric"><b>3</b><span data-i18n="cloud.m4">sous-réseaux : public, privé, isolé</span></div>
           </div>
-          <button type="button" class="btn btn-ghost reveal" id="cloudGallery" data-i18n="cloud.gallery">Voir les captures réelles →</button>
+          <div class="cloud-actions reveal" style="display:flex;flex-wrap:wrap;gap:10px;">
+            <a class="btn btn-primary" href="etudes/scolarite-aws.html" data-i18n="cloud.case">Lire l'étude de cas →</a>
+            <button type="button" class="btn btn-ghost" id="cloudGallery" data-i18n="cloud.gallery">Voir les captures réelles →</button>
+          </div>
         </div>
       </div>
       <p class="cloud-note" data-i18n="cloud.note">// réseau et IAM : Pape · données : Pagaye · haute dispo : Alpha · hybride : Saidou</p>
@@ -1829,6 +1841,7 @@
     "cloud.m2": "passwords stored on disk",
     "cloud.m3": "scripted deployment steps",
     "cloud.m4": "subnets: public, private, isolated",
+    "cloud.case": "Read the case study →",
     "cloud.gallery": "See the real screenshots →",
     "cloud.note": "// network &amp; IAM: Pape · data: Pagaye · high availability: Alpha · hybrid: Saidou",
     "route.rtt": "round trip",
@@ -2024,6 +2037,7 @@
       id: "scolarite-aws",
       title: "Scolarité → AWS",
       featured: true,
+      caseStudy: "etudes/scolarite-aws.html",
       anchor: "#cloud",
       fit: "contain",
       desc: {
@@ -2105,8 +2119,8 @@
         en: "Domain model design (UML) and the entire data access layer.",
       },
       stack: ["Java 21", "JavaFX", "JDBC", "MySQL"],
-      team: [],
-      extra: [],
+      team: ["Alpha Oumar Diallo", "El Hadji", "Marwan"],
+      extra: [[{ fr: "Statut", en: "Status" }, { fr: "Projet de module (Java avancé, L3) — présenté en avril 2026", en: "Course project (Advanced Java, BSc year 3) — presented in April 2026" }]],
       images: [
         { src: "assets/projects/buntu-liggeey/01-dashboard-admin.png", alt: { fr: "Tableau de bord administrateur de buntu-liggeey, avec statistiques des talents, entreprises et offres", en: "buntu-liggeey admin dashboard, with statistics on talents, companies and job offers" } },
       ],
@@ -2141,7 +2155,7 @@
     ["frontend_mobile", [["Next.js", [DOUANE, NDA]], ["React", [DOUANE]], ["Flutter", [NDA]], ["React Native", [DOUANE]], ["TypeScript", [DOUANE]], ["JavaFX", [BUNTU]]]],
     ["data", [["PostgreSQL", [DOUANE, NATT]], ["MySQL", [AWS, BUNTU]], ["Prisma", [DOUANE]], ["Eloquent ORM", [NATT]], [{ fr: "Modélisation UML", en: "UML modeling" }, [BUNTU]]]],
     ["cloud_ops", [["AWS EC2 · RDS · S3", [AWS]], ["VPC · NAT · Security Groups", [AWS]], ["IAM · MFA", [AWS]], ["Secrets Manager", [AWS]], ["Session Manager", [AWS]], ["Linux · systemd", [AWS]], ["Bash", [AWS]], ["Vagrant · VirtualBox", [AWS]]]],
-    [{ fr: "outils", en: "tools" }, [["Git / GitHub", [{ fr: "tous les projets", en: "every project" }]], ["Docker", []], ["Firebase", [NDA]], ["Render", [DOUANE]], ["Figma", [NDA, NOUR]]]],
+    [{ fr: "outils", en: "tools" }, [["Git / GitHub", [{ fr: "tous les projets", en: "every project" }]], ["Docker", [DOUANE, { fr: "site de la ville de Thiès (WordPress)", en: "Thiès city website (WordPress)" }]], ["Firebase", [NDA]], ["Render", [DOUANE]], ["Figma", [NDA, NOUR]]]],
     // AJOUTER UNE COMPÉTENCE ICI ↓ : ["Nom", [projets]] dans la bonne catégorie
   ];
 

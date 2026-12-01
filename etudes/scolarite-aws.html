@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="fr" translate="no">
+<head>
+<meta charset="UTF-8" />
+<!-- Le site a son propre bouton FR/EN : on empêche la traduction automatique de Chrome,
+     qui abîmait les commandes ($ cat → « chat ») et les libellés du menu -->
+<meta name="google" content="notranslate" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Scolarité → AWS — Étude de cas · Malick Ba</title>
+<meta name="description" content="Étude de cas : migration d'une application universitaire vers AWS en trois phases, sans SSH ni mot de passe sur le disque, en équipe de cinq." />
+<meta name="author" content="Malick Ba" />
+<meta name="theme-color" content="#0d1117" />
+<link rel="canonical" href="https://malick-portfolio.vercel.app/etudes/scolarite-aws.html" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Malick Ba" />
+<meta property="og:locale" content="fr_FR" />
+<meta property="og:url" content="https://malick-portfolio.vercel.app/etudes/scolarite-aws.html" />
+<meta property="og:title" content="Scolarité → AWS — Étude de cas" />
+<meta property="og:description" content="Rehost, Replatform puis haute disponibilité sur deux zones : une migration vers AWS validée étape par étape." />
+<meta property="og:image" content="https://malick-portfolio.vercel.app/assets/og/og-home.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://malick-portfolio.vercel.app/assets/og/og-home.jpg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  /* Même thème « terminal » que la page d'accueil (sombre par défaut, clair si choisi là-bas) */
+  :root {
+    color-scheme: dark;
+    --paper: #0d1117;
+    --surface: #161b22;
+    --surface-2: #1c232c;
+    --border: #30363d;
+    --ink: #e6edf3;
+    --ink-dim: #9da7b3;
+    --ink-faint: #6e7681;
+    --accent: #3fb950;
+    --accent-ink: #0d1117;
+    --status: #d29922;
+    --status-bg: #2d2210;
+    --shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    --radius: 6px;
+
+    --font-display: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
+    --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --paper: #f6f8fa;
+    --surface: #ffffff;
+    --surface-2: #eef1f4;
+    --border: #d0d7de;
+    --ink: #1f2328;
+    --ink-dim: #57606a;
+    --ink-faint: #8c959f;
+    --accent: #1a7f37;
+    --accent-ink: #ffffff;
+    --status: #9a6700;
+    --status-bg: #fff8c5;
+    --shadow: 0 20px 50px rgba(31, 35, 40, 0.12);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  img { max-width: 100%; height: auto; display: block; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 700; text-wrap: balance; margin: 0; letter-spacing: -0.02em; }
+  p { margin: 0; }
+  code { font-family: var(--font-mono); font-size: 0.86em; background: var(--surface-2); padding: 1px 5px; border-radius: 3px; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 32px; }
+
+  /* ---- Navigation ---- */
+  .nav {
+    position: sticky; top: 0; z-index: 40;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner {
+    max-width: 860px; margin: 0 auto; padding: 0 32px; height: 58px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .back { text-decoration: none; font-size: 0.9rem; color: var(--ink-dim); }
+  .back:hover { color: var(--ink); }
+  .lang-toggle {
+    font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.06em;
+    color: var(--ink); background: transparent;
+    border: 1px solid var(--border); border-radius: 999px; padding: 5px 11px; cursor: pointer;
+  }
+  .lang-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ---- En-tête ---- */
+  .eyebrow {
+    font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--accent);
+  }
+  .case-hero { padding: 64px 0 36px; }
+  .case-hero h1 { font-size: clamp(2.2rem, 5.5vw, 3.4rem); line-height: 1.05; margin-top: 14px; }
+  .case-hero .lede { margin-top: 20px; font-size: 1.12rem; color: var(--ink-dim); max-width: 680px; }
+  .facts {
+    margin: 34px 0 0; display: grid; grid-template-columns: repeat(2, 1fr);
+    border-top: 1px solid var(--border);
+  }
+  .facts div { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--border); }
+  .facts dt {
+    font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--ink-faint);
+  }
+  .facts dd { margin: 4px 0 0; font-size: 0.94rem; }
+
+  .hero-shot {
+    margin: 8px 0 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  /* ---- Blocs de contenu ---- */
+  .block { padding: 56px 0 0; }
+  .block h2 { font-size: clamp(1.5rem, 3vw, 1.9rem); margin-bottom: 18px; }
+  .block > p + p { margin-top: 14px; }
+  .block > p, .challenge p { color: var(--ink-dim); }
+  .block strong, .challenge strong { color: var(--ink); font-weight: 600; }
+
+  .points { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  .points li { position: relative; padding-left: 20px; color: var(--ink-dim); }
+  .points li::before {
+    content: ""; position: absolute; left: 0; top: 0.72em;
+    width: 8px; height: 2px; background: var(--accent);
+  }
+  .note { margin-top: 16px; font-size: 0.88rem; color: var(--ink-faint); }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+
+  /* ---- Schéma d'architecture ---- */
+  .diagram {
+    margin: 0 0 26px; padding: 18px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 8px;
+  }
+  .diagram svg { width: 100%; height: auto; display: block; }
+  .d-box { fill: var(--surface-2); stroke: var(--border); stroke-width: 1.2; }
+  .d-accent { fill: var(--surface); stroke: var(--accent); stroke-width: 1.6; }
+  .d-inner { fill: var(--surface-2); stroke: var(--border); }
+  .d-dashed { stroke-dasharray: 5 4; }
+  .d-title { fill: var(--ink); font-family: var(--font-body); font-weight: 600; font-size: 15px; text-anchor: middle; }
+  .d-small { font-size: 13.5px; }
+  .d-sub { fill: var(--ink-faint); font-family: var(--font-mono); font-size: 11.5px; text-anchor: middle; }
+  .d-note { fill: var(--accent); }
+  .d-tight { font-size: 10.5px; }
+  .d-line { stroke: var(--ink-faint); stroke-width: 1.4; }
+  .d-arrowhead { fill: var(--ink-faint); }
+
+  /* ---- Défis ---- */
+  .challenge {
+    display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 6px;
+    padding: 26px 0; border-top: 1px solid var(--border);
+  }
+  .challenge:first-of-type { border-top: 0; padding-top: 4px; }
+  .challenge .num { font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent); padding-top: 5px; }
+  .challenge h3 { font-size: 1.25rem; margin-bottom: 10px; }
+  .challenge p + p { margin-top: 12px; }
+  /* ---- Course de deux mises (animation SVG, boucle de 10 s) ---- */
+  .race { margin: 20px 0 0; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .race svg { width: 100%; height: auto; display: block; }
+  .race figcaption { padding: 10px 16px; border-top: 1px solid var(--border); font-size: 0.82rem; color: var(--ink-dim); }
+  .race .box rect { fill: var(--paper); stroke: var(--border); stroke-width: 1.2; }
+  .race .lockbox rect { stroke: var(--status); }
+  .race text { font-family: var(--font-mono); font-size: 12px; fill: var(--ink); }
+  .race .sub { fill: var(--ink-dim); font-size: 11px; }
+  .race .wire { stroke: var(--border); stroke-width: 1.5; stroke-dasharray: 4 4; fill: none; }
+  .race .r-tag { fill: var(--status); font-size: 11px; }
+  .race .r-ok { fill: var(--accent); font-weight: 700; }
+  .race .r-ko { fill: #e5534b; font-weight: 700; }
+  .race .r-pa { fill: var(--accent); animation: r-pa 10s infinite; }
+  .race .r-pb { animation: r-pb 10s infinite, r-pbc 10s infinite; }
+  .race .r-old { animation: r-old 10s infinite; }
+  .race .r-new { animation: r-new 10s infinite; }
+  .race .r-la { animation: r-la 10s infinite; }
+  .race .r-lb { animation: r-lb 10s infinite; }
+  .race .r-wb { animation: r-wb 10s infinite; }
+  .race .r-ra { animation: r-ra 10s infinite; }
+  .race .r-rb { animation: r-rb 10s infinite; }
+  .race .r-cycle { animation: r-cycle 10s infinite; }
+  @keyframes r-pa { 0% { transform: translate(0, 0); opacity: 1; } 12%, 24% { transform: translate(95px, 60px); } 34% { transform: translate(360px, 70px); opacity: 1; } 40%, 100% { transform: translate(360px, 70px); opacity: 0; } }
+  @keyframes r-pb { 0% { transform: translate(0, 0); opacity: 1; } 12%, 38% { transform: translate(88px, -62px); } 46%, 54% { transform: translate(100px, -70px); } 68% { transform: translate(0, 0); opacity: 1; } 74%, 100% { transform: translate(0, 0); opacity: 0; } }
+  @keyframes r-pbc { 0%, 12% { fill: #58a6ff; } 13%, 47% { fill: var(--status); } 52%, 100% { fill: #e5534b; } }
+  @keyframes r-old { 0%, 33% { opacity: 1; } 35%, 100% { opacity: 0; } }
+  @keyframes r-new { 0%, 33% { opacity: 0; } 35%, 100% { opacity: 1; } }
+  @keyframes r-la { 0%, 11% { opacity: 0; } 13%, 34% { opacity: 1; } 37%, 100% { opacity: 0; } }
+  @keyframes r-lb { 0%, 44% { opacity: 0; } 46%, 56% { opacity: 1; } 59%, 100% { opacity: 0; } }
+  @keyframes r-wb { 0%, 13% { opacity: 0; } 15%, 42% { opacity: 1; } 45%, 100% { opacity: 0; } }
+  @keyframes r-ra { 0%, 35% { opacity: 0; } 38%, 100% { opacity: 1; } }
+  @keyframes r-rb { 0%, 55% { opacity: 0; } 58%, 100% { opacity: 1; } }
+  @keyframes r-cycle { 0%, 90% { opacity: 1; } 97%, 100% { opacity: 0; } }
+  /* Moins d'animations demandées : on montre l'état final, figé */
+  @media (prefers-reduced-motion: reduce) {
+    .race * { animation-delay: -8s !important; animation-play-state: paused !important; }
+  }
+  .code {
+    margin: 18px 0 0; padding: 16px 18px; overflow-x: auto;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+    font-size: 0.8rem; line-height: 1.6;
+  }
+  .code code { background: none; padding: 0; font-size: inherit; color: var(--ink); }
+
+  /* ---- Captures ---- */
+  .shots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .shots a { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; display: block; }
+  .shots img { width: 100%; transition: transform 0.3s ease; }
+  .shots a:hover img { transform: scale(1.04); }
+
+  /* ---- Appel à l'action ---- */
+  .cta {
+    margin: 64px 0 0; padding: 40px 36px; border-radius: 8px;
+    background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+  }
+  .cta h2 { font-size: clamp(1.25rem, 2.6vw, 1.6rem); max-width: 480px; }
+  .btn {
+    display: inline-block; text-decoration: none; font-weight: 500;
+    background: var(--accent); color: var(--accent-ink);
+    padding: 12px 20px; border-radius: 3px; white-space: nowrap;
+  }
+  .btn:hover { filter: brightness(1.08); }
+
+  .foot {
+    display: flex; justify-content: space-between; gap: 12px;
+    padding-top: 36px; padding-bottom: 36px;
+    font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-faint);
+  }
+
+  @media (max-width: 720px) {
+    .wrap, .nav-inner { padding-left: 20px; padding-right: 20px; }
+    .case-hero { padding-top: 44px; }
+    .facts { grid-template-columns: 1fr; }
+    .two-col { grid-template-columns: 1fr; gap: 0; }
+    .two-col > div + div { padding-top: 48px; }
+    .shots { grid-template-columns: 1fr; }
+    .challenge { grid-template-columns: minmax(0, 1fr); }
+    /* Le schéma garde une taille lisible : on le fait défiler plutôt que de le rétrécir */
+    .diagram { padding: 10px; overflow-x: auto; }
+    .diagram svg { min-width: 600px; }
+    .cta { padding: 30px 24px; }
+  }
+
+</style>
+<script>
+  try { if (localStorage.getItem("portfolio-theme") === "light") document.documentElement.dataset.theme = "light"; } catch (e) { /* ignoré */ }
+</script>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="back" href="../index.html#projects" data-lang-text='{"fr":"← Tous les projets","en":"← All projects"}'>← Tous les projets</a>
+    <button type="button" class="lang-toggle" id="langToggle" aria-label="View in English">EN</button>
+  </div>
+</nav>
+<main class="wrap">
+
+  <article class="case" lang="fr" data-lang="fr">
+    <header class="case-hero">
+      <span class="eyebrow">Étude de cas</span>
+      <h1>Scolarité → AWS</h1>
+      <p class="lede">Faire passer une application universitaire (Node.js, Express, MySQL) d'un serveur unique à AWS, en équipe de cinq, une étape à la fois : chaque phase est validée avant de passer à la suivante. Projet de fin de module Virtualisation &amp; Cloud, Master 1 SI/SR, UADB.</p>
+      <dl class="facts"><div><dt>Mon rôle</dt><dd>Membre 1 : l'application, son déploiement sur EC2 et son passage aux services gérés (phases 1 et 2)</dd></div><div><dt>Équipe</dt><dd>Pape (réseau, IAM) · Amadou Pagaye Ba (données) · Alpha Oumar Diallo (haute disponibilité) · Saidou (site hybride)</dd></div><div><dt>Stack</dt><dd>EC2 · RDS · S3 · Secrets Manager · ALB · Auto Scaling · Node.js · Bash</dd></div></dl>
+    </header>
+
+    <figure class="hero-shot">
+      <img src="../assets/projects/scolarite-aws/07-architecture-phase3.png" alt="Architecture finale : ALB public, groupe Auto Scaling de 2 à 4 VM sur 2 zones dans des sous-réseaux privés, RDS isolée en TLS, S3 et Secrets Manager" width="1600" height="900" />
+    </figure>
+
+    <section class="block">
+      <h2>Le contexte</h2>
+      <p>L'Université du Saloum (fictive) gère ses inscriptions avec « Scolarité » : les étudiants déposent leurs pièces, les agents valident les dossiers, l'administration suit les statistiques. Tout tourne sur un seul serveur : pas de haute disponibilité, pas de sauvegarde automatique, et un pic de charge à chaque rentrée.</p>
+      <p>Les règles du projet étaient strictes : région eu-north-1, plan gratuit uniquement, jamais de compte racine, <strong>aucune clé d'accès AWS</strong> dans un fichier ou un dépôt, et des données entièrement fictives (500 étudiants, 300 dossiers, 200 pièces).</p>
+    </section>
+
+    <section class="block">
+      <h2>La démarche</h2>
+      <figure class="hero-shot"><img src="../assets/projects/scolarite-aws/01-pipeline-migration.png" alt="Pipeline de la migration : VM locale, Rehost, Replatform, haute disponibilité, hybride, toutes validées" width="1600" height="900" loading="lazy" /></figure>
+      <ul class="points"><li><strong>Phase 1, Rehost</strong> : la même application sur une EC2 privée, sans IP publique ni SSH.</li><li><strong>Phase 2, Replatform</strong> : la base passe dans RDS, le mot de passe dans Secrets Manager, les pièces dans S3. Le serveur ne garde plus aucune donnée.</li><li><strong>Phase 3, haute disponibilité</strong> : ce serveur devient une image (AMI) clonée par un groupe Auto Scaling derrière un équilibreur, sur deux zones.</li><li><strong>Site hybride</strong> : une VM locale reste utilisable pendant les coupures d'Internet et se resynchronise avec S3.</li></ul>
+    </section>
+
+    <section class="block">
+      <h2>Les défis techniques (ma partie)</h2>
+
+        <section class="challenge">
+          <span class="num">01</span>
+          <div>
+            <h3>Déployer sur un serveur qu'on ne peut pas joindre</h3>
+            <p>L'EC2 est dans un sous-réseau privé : pas d'adresse publique, pas de port SSH, et pas question d'y mettre un jeton GitHub. Le code arrive donc sous forme d'une <strong>archive versionnée</strong> (<code>git archive</code>) déposée dans S3, que le serveur lit grâce à son rôle IAM.</p>
+            <p>Un script de 13 étapes, lancé au démarrage de l'instance, installe tout : utilisateur système sans connexion, Node.js, MySQL, service systemd isolé, données de test. Il est <strong>relançable</strong> : quand le premier démarrage a échoué parce que la NAT ne faisait pas encore suivre le trafic, il a suffi de le relancer par Session Manager.</p>
+          </div>
+        </section>
+        <section class="challenge">
+          <span class="num">02</span>
+          <div>
+            <h3>Zéro mot de passe sur le disque</h3>
+            <p>En phase 2, l'application ne lit plus d'identifiants dans un fichier : elle les demande à <strong>Secrets Manager</strong> au démarrage, avec le rôle de l'instance, et se connecte à RDS en TLS avec le certificat d'AWS. Le compte utilisé n'a que les droits SELECT, INSERT, UPDATE, DELETE.</p>
+            <pre class="code"><code>async function identifiants() {
+  if (!process.env.DB_SECRET_ID) {   // phases 0 et 1 : fichier de configuration
+    return { user: process.env.DB_USER, password: process.env.DB_PASSWORD };
+  }
+  // Phase 2 : le secret est lu grâce au rôle IAM de l'EC2
+  const client = new SecretsManagerClient({ region: process.env.AWS_REGION });
+  const reponse = await client.send(new GetSecretValueCommand({ SecretId: process.env.DB_SECRET_ID }));
+  const secret = JSON.parse(reponse.SecretString);
+  return { user: secret.username, password: secret.password };
+}</code></pre>
+            <p>Le reste du code n'a presque pas bougé : le pool garde la même forme, les routes ne voient pas la différence.</p>
+          </div>
+        </section>
+        <section class="challenge">
+          <span class="num">03</span>
+          <div>
+            <h3>Une pièce, une seule clé, deux services</h3>
+            <p>Une pièce justificative vit désormais à deux endroits : le fichier dans S3, sa référence dans RDS. Le stockage choisit le disque ou S3 selon la configuration, et les deux utilisent <strong>la même clé</strong> (<code>pieces/&lt;dossier&gt;/&lt;fichier&gt;</code>). Les 200 pièces existantes ont été recopiées dans S3 avec cette clé.</p>
+            <p>Preuve en démonstration : une étudiante fictive s'inscrit et dépose une pièce, qu'on retrouve avec exactement la même clé dans S3 et dans la base. Puis on arrête MySQL sur le serveur : l'application répond toujours, parce qu'elle ne dépend plus que de RDS.</p>
+          </div>
+        </section>
+        <section class="challenge">
+          <span class="num">04</span>
+          <div>
+            <h3>Le moindre privilège, refus après refus</h3>
+            <p>Le rôle de l'EC2 ne peut lire et écrire que dans <code>pieces/</code> et <code>attestations/</code>, sans droit de suppression. Chaque « AccessDenied » rencontré pendant la migration a été corrigé en ajoutant <strong>le seul droit manquant</strong>, jamais un droit large : par exemple, lister le bucket est autorisé uniquement pour ces deux préfixes.</p>
+          </div>
+        </section>
+    </section>
+
+    <section class="block">
+      <h2>Ce que l'équipe a prouvé</h2>
+      <ul class="points"><li><strong>Une VM arrêtée</strong> : retirée puis remplacée par l'Auto Scaling en 2 minutes environ ; coupure la plus longue 7,2 s.</li><li><strong>Une zone entière perdue</strong> : 361 requêtes pendant le test, disponibilité mesurée de 98,89 %, jamais moins de 2 VM saines.</li><li><strong>Sous la charge</strong> : le groupe passe de 2 à 3 VM, puis revient à 2 quand la charge retombe (le quota de 8 vCPU du compte empêchait une 4e VM).</li><li><strong>Coût réel</strong> : 3,38 $ sur 160 $ de crédits, grâce à l'arrêt systématique des ressources entre les séances.</li></ul>
+      <p class="note">Ces tests de résilience et de charge ont été conçus et menés par Alpha Oumar Diallo (membre 5).</p>
+    </section>
+
+    <section class="block two-col">
+      <div>
+        <h2>Ce que j'ai fait</h2>
+        <ul class="points"><li>L'application de référence et ses routes <code>/health</code> et <code>/version</code>, utilisées ensuite par l'équilibreur et par les tests.</li><li>Le script de déploiement de la phase 1 et le déploiement par archive S3, sans git ni jeton sur le serveur.</li><li>Le passage du code à RDS en TLS, Secrets Manager et S3, et le script de la phase 2, réutilisé pour les mises à jour.</li><li>La démonstration n°1 et les procédures écrites avec captures, pour qu'une autre équipe puisse tout refaire.</li></ul>
+        <p class="note">Pape a construit le réseau et les identités, Amadou Pagaye Ba a migré la base dans RDS, Alpha Oumar Diallo a réalisé l'image dorée, l'Auto Scaling et les tests, Saidou le site hybride.</p>
+      </div>
+      <div>
+        <h2>Le résultat</h2>
+        <ul class="points"><li>Les trois phases et le site hybride livrés, chacun validé avant le suivant.</li><li>0 port SSH ouvert, 0 mot de passe sur le disque, une base isolée d'Internet.</li><li>Une application « sans état » : on peut perdre une VM ou une zone sans perdre de données.</li></ul>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Aperçu</h2>
+      <div class="shots"><a href="../assets/projects/scolarite-aws/03-deploiement-phase1.png" target="_blank" rel="noopener"><img src="../assets/projects/scolarite-aws/03-deploiement-phase1.png" alt="Fin du script de déploiement de la phase 1 : données fictives, service systemd, /health OK" loading="lazy" /></a><a href="../assets/projects/scolarite-aws/04-deploiement-phase2.png" target="_blank" rel="noopener"><img src="../assets/projects/scolarite-aws/04-deploiement-phase2.png" alt="Déploiement de la phase 2 : certificat RDS, secret lu par le rôle de l'instance" loading="lazy" /></a><a href="../assets/projects/scolarite-aws/05-demo-preuve.png" target="_blank" rel="noopener"><img src="../assets/projects/scolarite-aws/05-demo-preuve.png" alt="Démonstration : la même clé dans S3 et dans RDS" loading="lazy" /></a><a href="../assets/projects/scolarite-aws/02-architecture-phase2.png" target="_blank" rel="noopener"><img src="../assets/projects/scolarite-aws/02-architecture-phase2.png" alt="Architecture de la phase 2" loading="lazy" /></a><a href="../assets/projects/scolarite-aws/08-test-perte-de-zone.png" target="_blank" rel="noopener"><img src="../assets/projects/scolarite-aws/08-test-perte-de-zone.png" alt="Test d'Alpha : perte d'une zone, disponibilité 98,89 %" loading="lazy" /></a><a href="../assets/projects/scolarite-aws/09-elasticite-tableau-de-bord.png" target="_blank" rel="noopener"><img src="../assets/projects/scolarite-aws/09-elasticite-tableau-de-bord.png" alt="Test d'Alpha : l'ASG passe de 2 à 3 VM puis revient à 2" loading="lazy" /></a></div>
+    </section>
+
+    <section class="cta">
+      <h2>Une application à mettre en production proprement sur AWS ?</h2>
+      <a class="btn" href="../index.html#contact">Discutons-en →</a>
+    </section>
+  </article>
+
+  <article class="case" lang="en" data-lang="en" hidden>
+    <header class="case-hero">
+      <span class="eyebrow">Case study</span>
+      <h1>Scolarité → AWS</h1>
+      <p class="lede">Moving a university app (Node.js, Express, MySQL) from a single server to AWS, in a team of five, one step at a time: each phase is validated before the next one starts. End-of-module project in Virtualization &amp; Cloud, Master's year 1, UADB.</p>
+      <dl class="facts"><div><dt>My role</dt><dd>Member 1: the application, its deployment on EC2 and its move to managed services (phases 1 and 2)</dd></div><div><dt>Team</dt><dd>Pape (network, IAM) · Amadou Pagaye Ba (data) · Alpha Oumar Diallo (high availability) · Saidou (hybrid site)</dd></div><div><dt>Stack</dt><dd>EC2 · RDS · S3 · Secrets Manager · ALB · Auto Scaling · Node.js · Bash</dd></div></dl>
+    </header>
+
+    <figure class="hero-shot">
+      <img src="../assets/projects/scolarite-aws/07-architecture-phase3.png" alt="Final architecture: public ALB, Auto Scaling group of 2 to 4 VMs across 2 zones in private subnets, isolated RDS over TLS, S3 and Secrets Manager" width="1600" height="900" />
+    </figure>
+
+    <section class="block">
+      <h2>Context</h2>
+      <p>The (fictional) University of Saloum runs its enrolments on “Scolarité”: students upload their documents, staff approve files, the administration follows the statistics. Everything runs on a single server: no high availability, no automatic backups, and a load peak every new academic year.</p>
+      <p>The project rules were strict: eu-north-1 region, free tier only, never the root account, <strong>no AWS access keys</strong> in any file or repository, and fully fictional data (500 students, 300 files, 200 documents).</p>
+    </section>
+
+    <section class="block">
+      <h2>Approach</h2>
+      <figure class="hero-shot"><img src="../assets/projects/scolarite-aws/01-pipeline-migration.png" alt="Migration pipeline: local VM, Rehost, Replatform, high availability, hybrid, all passed" width="1600" height="900" loading="lazy" /></figure>
+      <ul class="points"><li><strong>Phase 1, Rehost</strong>: the same app on a private EC2 instance, with no public IP and no SSH.</li><li><strong>Phase 2, Replatform</strong>: the database moves to RDS, the password to Secrets Manager, the documents to S3. The server no longer keeps any data.</li><li><strong>Phase 3, high availability</strong>: that server becomes an image (AMI) cloned by an Auto Scaling group behind a load balancer, across two zones.</li><li><strong>Hybrid site</strong>: a local VM keeps working during Internet outages and resyncs with S3.</li></ul>
+    </section>
+
+    <section class="block">
+      <h2>Technical challenges (my part)</h2>
+
+        <section class="challenge">
+          <span class="num">01</span>
+          <div>
+            <h3>Deploying to a server you can't reach</h3>
+            <p>The EC2 instance sits in a private subnet: no public address, no SSH port, and no GitHub token allowed on it. The code therefore ships as a <strong>versioned archive</strong> (<code>git archive</code>) uploaded to S3, which the server reads through its IAM role.</p>
+            <p>A 13-step script, run at instance boot, installs everything: a no-login system user, Node.js, MySQL, a sandboxed systemd service, seed data. It is <strong>re-runnable</strong>: when the first boot failed because the NAT wasn't forwarding traffic yet, re-running it through Session Manager was enough.</p>
+          </div>
+        </section>
+        <section class="challenge">
+          <span class="num">02</span>
+          <div>
+            <h3>Zero passwords on disk</h3>
+            <p>In phase 2 the app no longer reads credentials from a file: it asks <strong>Secrets Manager</strong> at startup, using the instance role, and connects to RDS over TLS with AWS's certificate. The account it uses only has SELECT, INSERT, UPDATE, DELETE rights.</p>
+            <pre class="code"><code>async function identifiants() {
+  if (!process.env.DB_SECRET_ID) {   // phases 0 and 1: config file
+    return { user: process.env.DB_USER, password: process.env.DB_PASSWORD };
+  }
+  // Phase 2: the secret is read through the EC2 instance's IAM role
+  const client = new SecretsManagerClient({ region: process.env.AWS_REGION });
+  const reponse = await client.send(new GetSecretValueCommand({ SecretId: process.env.DB_SECRET_ID }));
+  const secret = JSON.parse(reponse.SecretString);
+  return { user: secret.username, password: secret.password };
+}</code></pre>
+            <p>The rest of the code barely changed: the pool keeps the same shape, the routes don't see the difference.</p>
+          </div>
+        </section>
+        <section class="challenge">
+          <span class="num">03</span>
+          <div>
+            <h3>One document, one key, two services</h3>
+            <p>A document now lives in two places: the file in S3, its record in RDS. Storage picks the disk or S3 from the configuration, and both use <strong>the same key</strong> (<code>pieces/&lt;file&gt;/&lt;name&gt;</code>). The 200 existing documents were copied to S3 with that key.</p>
+            <p>Proven in a live demo: a fictional student signs up and uploads a document, found under exactly the same key in S3 and in the database. Then MySQL is stopped on the server: the app still answers, because it now only depends on RDS.</p>
+          </div>
+        </section>
+        <section class="challenge">
+          <span class="num">04</span>
+          <div>
+            <h3>Least privilege, one denial at a time</h3>
+            <p>The EC2 role can only read and write in <code>pieces/</code> and <code>attestations/</code>, with no delete right. Every “AccessDenied” met during the migration was fixed by adding <strong>only the missing permission</strong>, never a broad one: for instance, listing the bucket is allowed for those two prefixes only.</p>
+          </div>
+        </section>
+    </section>
+
+    <section class="block">
+      <h2>What the team proved</h2>
+      <ul class="points"><li><strong>A VM stopped</strong>: removed and replaced by Auto Scaling in about 2 minutes; longest outage 7.2 s.</li><li><strong>A whole zone lost</strong>: 361 requests during the test, measured availability 98.89%, never fewer than 2 healthy VMs.</li><li><strong>Under load</strong>: the group grows from 2 to 3 VMs, then shrinks back to 2 when load drops (the account's 8-vCPU quota prevented a 4th VM).</li><li><strong>Real cost</strong>: $3.38 out of $160 in credits, by stopping every resource between sessions.</li></ul>
+      <p class="note">These resilience and load tests were designed and run by Alpha Oumar Diallo (member 5).</p>
+    </section>
+
+    <section class="block two-col">
+      <div>
+        <h2>What I did</h2>
+        <ul class="points"><li>The reference app and its <code>/health</code> and <code>/version</code> routes, later used by the load balancer and the tests.</li><li>The phase 1 deployment script and the S3-archive deployment, with no git or token on the server.</li><li>Moving the code to RDS over TLS, Secrets Manager and S3, and the phase 2 script, reused for updates.</li><li>Demo #1 and the written procedures with screenshots, so another team can redo everything.</li></ul>
+        <p class="note">Pape built the network and identities, Amadou Pagaye Ba migrated the database to RDS, Alpha Oumar Diallo built the golden image, Auto Scaling and tests, Saidou the hybrid site.</p>
+      </div>
+      <div>
+        <h2>Outcome</h2>
+        <ul class="points"><li>All three phases and the hybrid site delivered, each validated before the next.</li><li>0 open SSH ports, 0 passwords on disk, a database isolated from the Internet.</li><li>A stateless app: a VM or a whole zone can be lost without losing data.</li></ul>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Preview</h2>
+      <div class="shots"><a href="../assets/projects/scolarite-aws/03-deploiement-phase1.png" target="_blank" rel="noopener"><img src="../assets/projects/scolarite-aws/03-deploiement-phase1.png" alt="End of the phase 1 deployment script: seed data, systemd service, /health OK" loading="lazy" /></a><a href="../assets/projects/scolarite-aws/04-deploiement-phase2.png" target="_blank" rel="noopener"><img src="../assets/projects/scolarite-aws/04-deploiement-phase2.png" alt="Phase 2 deployment: RDS certificate, secret read by the instance role" loading="lazy" /></a><a href="../assets/projects/scolarite-aws/05-demo-preuve.png" target="_blank" rel="noopener"><img src="../assets/projects/scolarite-aws/05-demo-preuve.png" alt="Demo: the same key in S3 and in RDS" loading="lazy" /></a><a href="../assets/projects/scolarite-aws/02-architecture-phase2.png" target="_blank" rel="noopener"><img src="../assets/projects/scolarite-aws/02-architecture-phase2.png" alt="Phase 2 architecture" loading="lazy" /></a><a href="../assets/projects/scolarite-aws/08-test-perte-de-zone.png" target="_blank" rel="noopener"><img src="../assets/projects/scolarite-aws/08-test-perte-de-zone.png" alt="Alpha's test: zone loss, 98.89% availability" loading="lazy" /></a><a href="../assets/projects/scolarite-aws/09-elasticite-tableau-de-bord.png" target="_blank" rel="noopener"><img src="../assets/projects/scolarite-aws/09-elasticite-tableau-de-bord.png" alt="Alpha's test: the ASG scales from 2 to 3 VMs and back to 2" loading="lazy" /></a></div>
+    </section>
+
+    <section class="cta">
+      <h2>An application to put into production cleanly on AWS?</h2>
+      <a class="btn" href="../index.html#contact">Let's talk →</a>
+    </section>
+  </article>
+</main>
+<footer class="wrap foot"><span>Malick Ba</span><span>Thiès, Sénégal</span></footer>
+<script>
+/* Bascule FR / EN : même clé de mémorisation que le portfolio, pour garder la langue d'une page à l'autre */
+(function () {
+  "use strict";
+  const KEY = "portfolio-lang";
+  const TITLES = {"fr": "Scolarité → AWS — Étude de cas · Malick Ba", "en": "Scolarité → AWS — Case study · Malick Ba"};
+  const SWITCH = {"fr": "View in English", "en": "Voir en français"};
+  const btn = document.getElementById("langToggle");
+  const back = document.querySelector("[data-lang-text]");
+  const backText = JSON.parse(back.dataset.langText);
+
+  function initial() {
+    try {
+      const saved = localStorage.getItem(KEY);
+      if (saved === "fr" || saved === "en") return saved;
+    } catch (e) { /* stockage indisponible */ }
+    const langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "fr"]).map((l) => String(l).toLowerCase());
+    if (langs.some((l) => l.startsWith("fr"))) return "fr";
+    return langs[0].startsWith("en") ? "en" : "fr";
+  }
+
+  function apply(lang) {
+    document.querySelectorAll("article[data-lang]").forEach((a) => { a.hidden = a.dataset.lang !== lang; });
+    document.documentElement.lang = lang;
+    document.title = TITLES[lang];
+    back.textContent = backText[lang];
+    btn.textContent = lang === "fr" ? "EN" : "FR";
+    btn.setAttribute("aria-label", SWITCH[lang]);
+  }
+
+  let lang = initial();
+  apply(lang);
+  btn.addEventListener("click", () => {
+    lang = lang === "fr" ? "en" : "fr";
+    try { localStorage.setItem(KEY, lang); } catch (e) { /* ignoré */ }
+    apply(lang);
+  });
+})();
+
+</script>
+</body>
+</html>
